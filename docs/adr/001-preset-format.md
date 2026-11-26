@@ -120,6 +120,26 @@ and the SFZ sounds they reference.
 If (2) fails, expression is applied in our own voice layer around the SFZ engine, or
 the engine choice is revisited; the preset format itself is unaffected.
 
+### Verification log (2026-11-26, desk research only — no code built or run)
+
+Sources are web pages, package indexes and forum posts, not a reading of each
+project's licence file or source. Treat each row as "evidence found", not "proven".
+
+| # | finding | status |
+|---|---|---|
+| 1 | sfizz is **BSD-2-Clause** per Arch, FreshPorts, ALT Linux and ecosyste.ms. Bundled deps: libsamplerate (BSD-2), Abseil (Apache-2.0), dr_libs (MIT-0) — all MIT-compatible. **libsndfile (LGPL-2.1)** is an optional backend: avoid it or link it dynamically. **Upstream `sfztools/sfizz` was archived (read-only) on 2026-06-21.** | licence: **supported**. Embeddability: **risk** — upstream is unmaintained |
+| 2 | Upstream sfizz has **no MPE support**: feature request sfztools/sfizz#1313 (2025-04) not merged before the archive; poly-AT request #92 (2020) also open. A fork, **`rullopat/sfizioso`** (BSD-2-Clause), says it adds MPE: per-channel pitch/CC/aftertouch routing, configurable master and per-note bend ranges, MPE RPN auto-configuration. Its quality, maintenance and real behaviour are unverified. | **not met upstream**; fork is a candidate, needs the capture test in row 2 above |
+| 3 | Openly licensed SFZ libraries exist: VCSL (CC0), Karoryfer Big Rusty Drums / Frankensnare / Bear Sax (CC0), Splendid Grand Piano (public domain), plus CC-BY (DRS Kit, Muldjord Kit) and CC-BY-SA (LivingRoom Upright). Non-commercial or custom licences also circulate (jRhodes3d CC-BY-NC-4.0, Sonatina CC Sampling Plus) and must be excluded or flagged. Aggregator listings disagree in places. | **supported**; per-library licence files still to check before bundling |
+| 4 | **JUCE 8**: AGPLv3 or JUCE licence; free **Starter** tier up to **$20k** annual revenue/funding (forum pricing table, not EULA text). An MIT project can use JUCE only via a JUCE licence, and every redistributor/forker would need their own. **VST3 SDK is MIT since 3.8 (2025-10)** per Steinberg's dev portal. **CLAP: MIT** (per DPF's licensing notes; not checked at source). **DPF: ISC**. **iPlug2: zlib-like** per its own site (one mirror says MIT). | **resolved for planning**: permissive stack (iPlug2 or DPF + VST3/CLAP) keeps the whole project MIT; JUCE adds a per-user licence condition |
+
+Consequences of the log:
+
+* sfizz cannot be adopted as a living upstream dependency. **Decided in
+  [ADR 002](002-sound-engine.md):** our own expression-first engine, with SFZ read
+  through an import bridge for a documented opcode subset.
+* WP-4's framework choice should be revisited; JUCE is no longer the default for an
+  MIT project.
+
 ## Alternatives considered
 
 * **Our own sound format.** Rejected: duplicates SFZ, fragments the community, and

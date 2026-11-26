@@ -7,7 +7,8 @@ auto-chords, arpeggios and user-authored presets, working with any MIDI controll
 an alternative to ROLI Studio Player (ROLI is shutting down), not a clone of it. The
 header-only core library, **chromawave** (`core/`), handles device activation (e.g.
 arming the LUMI Keys), MIDI → canonical expression events, and MPE / poly-AT / plain
-output. Preset format: `docs/adr/001-preset-format.md`. `docs/SPEC.md` is the build
+output. Preset format: `docs/adr/001-preset-format.md`. Sound engine (our own; SFZ via
+an import bridge for a documented subset): `docs/adr/002-sound-engine.md`. `docs/SPEC.md` is the build
 spec — rules, architecture, acceptance baselines, work packages and file ownership. Read
 it before non-trivial work. `AGENTS.md` holds the same ground rules in short form.
 
