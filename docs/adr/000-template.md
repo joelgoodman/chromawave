@@ -9,7 +9,7 @@ What forced a decision. Cite files, captures, or measurements.
 
 ## Decision
 
-The change to a frozen interface (`core/include/roli/*.hpp`), stated precisely.
+The change to a frozen interface (`core/include/chromawave/*.hpp`), stated precisely.
 
 ## Consequences
 

@@ -16,10 +16,10 @@ instruments, independent of the manufacturer's cloud, driver, or host applicatio
 
 Three deliverables, in dependency order:
 
-1. **`roli_core`** — header-only C++20 library: device activation, MIDI → canonical
+1. **`chromawave_core`** — header-only C++20 library: device activation, MIDI → canonical
    expression events, canonical → MIDI output (MPE / poly-AT / plain), definitions
    of device capability profiles. No JUCE, no audio, no UI, no hardware calls.
-2. **A plugin + standalone app** (JUCE shell) that hosts `roli_core`, plays the
+2. **A plugin + standalone app** (JUCE shell) that hosts `chromawave_core`, plays the
    user's instrument content, and exposes chord/arp/scale on the host side.
 3. **A device doctor** — identifies a connected controller, reports its capabilities
    and activation state, and records captures for support.
@@ -49,7 +49,7 @@ Violating any of these is a defect, regardless of test results.
 5. **Do not redistribute** vendor binaries, firmware images, or `.littlefoot`
    sources. Facts measured from them may be reimplemented.
 6. **`archive/` is read-only reference.** Never ship it, never delete it.
-7. **Interface changes require an ADR.** `core/include/roli/*.hpp` are the contract
+7. **Interface changes require an ADR.** `core/include/chromawave/*.hpp` are the contract
    between parallel work packages. Changing a signature means: write
    `docs/adr/NNN-title.md`, explain the migration, update all callers in the same
    change.
@@ -174,12 +174,12 @@ Layers, bottom-up:
 | layer | responsibility | file |
 |---|---|---|
 | transport | open ports, timestamps, raw bytes | host app (JUCE/CoreMIDI), not core |
-| activation | device state machine, keepalive, doctor states | `core/include/roli/arming.hpp` |
-| codec | ROLI packet build/verify, bit packing | `core/include/roli/sysex.hpp` |
-| input | MIDI bytes → `NoteEvent`, capability-driven | `core/include/roli/input.hpp` |
-| model | `NoteEvent`, capabilities, profiles, part roles | `core/include/roli/canonical.hpp` |
+| activation | device state machine, keepalive, doctor states | `core/include/chromawave/arming.hpp` |
+| codec | ROLI packet build/verify, bit packing | `core/include/chromawave/sysex.hpp` |
+| input | MIDI bytes → `NoteEvent`, capability-driven | `core/include/chromawave/input.hpp` |
+| model | `NoteEvent`, capabilities, profiles, part roles | `core/include/chromawave/canonical.hpp` |
 | harmony | chords/arp/scale, host-side, bypassable | to be built (`core/harmony/`) |
-| output | `NoteEvent` → MPE / poly-AT / plain | `core/include/roli/router.hpp` |
+| output | `NoteEvent` → MPE / poly-AT / plain | `core/include/chromawave/router.hpp` |
 
 The **capability model is the contract**: `docs/EXPRESSION-MODEL.md`. Devices declare
 what they have; behaviour follows from that. Never branch on a device name inside
@@ -258,7 +258,7 @@ changes**. If a device needs a core change, that is an architecture bug: report 
 
 * `cd core && cmake --build build && ctest --test-dir build --output-on-failure` passes.
 * New behaviour has at least one check with an expectation taken from a capture.
-* `./build/roli_replay <capture> --device <id>` produces the documented counts for
+* `./build/chromawave_replay <capture> --device <id>` produces the documented counts for
   the captures it touches.
 * Any new protocol fact is written into `docs/PROTOCOL.md` with its capture cited.
 
@@ -267,9 +267,9 @@ changes**. If a device needs a core change, that is an architecture bug: report 
 | check | expected |
 |---|---|
 | `test_core` | 45 checks, 0 failures |
-| `roli_replay captures/029_cold_confirm.jsonl --device lumi` | 112 messages → 112 events |
-| `roli_replay captures/002_slide_glide.jsonl --device lumi` | **578** events, **562** of them carrying `press=` (16 notes + 562 channel-pressure messages) |
-| `roli_replay captures/034_orchid_bidir.jsonl --device orchid` | 18 events, every note-off `id >= 0` |
+| `chromawave_replay captures/029_cold_confirm.jsonl --device lumi` | 112 messages → 112 events |
+| `chromawave_replay captures/002_slide_glide.jsonl --device lumi` | **578** events, **562** of them carrying `press=` (16 notes + 562 channel-pressure messages) |
+| `chromawave_replay captures/034_orchid_bidir.jsonl --device orchid` | 18 events, every note-off `id >= 0` |
 
 ---
 
@@ -281,10 +281,10 @@ them autonomously.
 
 | id | package | owns | depends on | done when |
 |---|---|---|---|---|
-| WP-1 | **Profile registry** — profiles as data, match by VID/PID/name, unit tests | `core/include/roli/profile.hpp`, `core/profiles/`, `core/tests/test_profile.cpp` | core interfaces | three profiles load, match, and drive `InputAdapter`/`Arming`; tests pass |
+| WP-1 | **Profile registry** — profiles as data, match by VID/PID/name, unit tests | `core/include/chromawave/profile.hpp`, `core/profiles/`, `core/tests/test_profile.cpp` | core interfaces | three profiles load, match, and drive `InputAdapter`/`Arming`; tests pass |
 | WP-2 | **LUMI LED decode [HW]** — decode `0x30`/`0x50`/`10 02` frames from existing captures; only then attempt a write | `docs/LED-PROTOCOL.md`, `tools/led_*.py` | captures 002/006/008 | frame structure documented with evidence; no writes until documented |
 | WP-3 | **Config write [HW]** — resolve `0x76` addressing; one checkbox toggle in a different mode per experiment | `docs/CONFIG-PROTOCOL.md`, `tools/config_*.py` | human at device | a setting is changed from our code and verified by the device's own UI |
-| WP-4 | **JUCE shell** — plugin + standalone consuming `roli_core` only | `app/`, `app/CMakeLists.txt` | WP-1 | `auval` passes; plays MPE from LUMI; no core modifications |
+| WP-4 | **JUCE shell** — plugin + standalone consuming `chromawave_core` only | `app/`, `app/CMakeLists.txt` | WP-1 | `auval` passes; plays MPE from LUMI; no core modifications |
 | WP-5 | **MPE output validation** — drive a third-party MPE synth (Surge XT) from captures, verify pressure/bend | `app/`, `docs/MPE-VALIDATION.md` | WP-4 | pressure and bend audibly/measurably correct; report with evidence |
 | WP-6 | **S49 profile [HW]** — capture + profile + poly-AT→MPE test | `docs/devices/kontrol-s49.md`, `captures/s49_*` | hardware | profile written; `A0` pressure drives MPE output |
 | WP-7 | **Orchid completion [HW]** — bass/drums/chord-button captures | `docs/devices/orchid.md`, `captures/orchid_*` | hardware | four channels captured; clock-stall retested |
@@ -340,7 +340,7 @@ Core:
 ```
 cd core && cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build
 ctest --test-dir build --output-on-failure
-./build/roli_replay ../captures/029_cold_confirm.jsonl --device lumi
+./build/chromawave_replay ../captures/029_cold_confirm.jsonl --device lumi
 ```
 
 ---

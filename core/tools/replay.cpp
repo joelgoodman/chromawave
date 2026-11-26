@@ -1,8 +1,8 @@
 // Replay a JSONL capture through the input adapter and print canonical events.
 // This is how the core is checked against real hardware, not synthetic input.
 //
-//   roli_replay ../../captures/029_cold_confirm.jsonl --device lumi
-//   roli_replay ../../captures/034_orchid_bidir.jsonl --device orchid
+//   chromawave_replay ../../captures/029_cold_confirm.jsonl --device lumi
+//   chromawave_replay ../../captures/034_orchid_bidir.jsonl --device orchid
 
 #include <cstdio>
 #include <cstdlib>
@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-#include "roli/input.hpp"
+#include "chromawave/input.hpp"
 
 static bool parseBytes(const std::string& line, std::vector<uint8_t>& out) {
     const auto key = line.find("\"bytes\"");
@@ -43,28 +43,28 @@ int main(int argc, char** argv) {
     for (int i = 1; i < argc - 1; ++i)
         if (std::string(argv[i]) == "--device") device = argv[i + 1];
 
-    roli::DeviceProfile p;
+    chromawave::DeviceProfile p;
     p.id = device;
     if (device == "lumi") {
-        p.caps.press = roli::Press::ChannelAt;
-        p.caps.glide = roli::Glide::PerNoteBend;
-        p.caps.lift = roli::Lift::NoteOffVelocity;
-        p.caps.zones = roli::Zones::MpeLower;
+        p.caps.press = chromawave::Press::ChannelAt;
+        p.caps.glide = chromawave::Glide::PerNoteBend;
+        p.caps.lift = chromawave::Lift::NoteOffVelocity;
+        p.caps.zones = chromawave::Zones::MpeLower;
         p.bendRangeSemitones = 48.0f;
     } else if (device == "s49") {
-        p.caps.press = roli::Press::PolyAt;
-        p.caps.glide = roli::Glide::GlobalWheel;
+        p.caps.press = chromawave::Press::PolyAt;
+        p.caps.glide = chromawave::Glide::GlobalWheel;
     } else if (device == "orchid") {
-        p.caps.zones = roli::Zones::MultiPart;
-        p.caps.harmony = roli::Harmony::OnDevice;
+        p.caps.zones = chromawave::Zones::MultiPart;
+        p.caps.harmony = chromawave::Harmony::OnDevice;
     }
 
-    roli::InputAdapter in(p);
+    chromawave::InputAdapter in(p);
     if (device == "orchid") {
-        in.setChannelRole(1, roli::PartRole::Performance);
-        in.setChannelRole(2, roli::PartRole::Bass);
-        in.setChannelRole(3, roli::PartRole::Chord);
-        in.setChannelRole(4, roli::PartRole::Drums);
+        in.setChannelRole(1, chromawave::PartRole::Performance);
+        in.setChannelRole(2, chromawave::PartRole::Bass);
+        in.setChannelRole(3, chromawave::PartRole::Chord);
+        in.setChannelRole(4, chromawave::PartRole::Drums);
     }
 
     std::ifstream fh(argv[1]);
@@ -77,7 +77,7 @@ int main(int argc, char** argv) {
         if (!parseBytes(line, b) || b.size() < 2 || b.size() > 3 || (b[0] & 0x80) == 0) continue;
         ++events;
         const uint8_t d2 = b.size() == 3 ? b[2] : 0;   // channel pressure is 2 bytes
-        in.feed({b[0], b[1], d2}, [&](const roli::NoteEvent& e) {
+        in.feed({b[0], b[1], d2}, [&](const chromawave::NoteEvent& e) {
             ++notes;
             std::printf("id=%-3d pitch=%-6.2f vel=%.2f", e.id, e.pitch, e.velocity);
             if (e.pressure) std::printf(" press=%.2f", *e.pressure);

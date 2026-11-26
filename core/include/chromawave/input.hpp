@@ -14,7 +14,7 @@
 
 #include "canonical.hpp"
 
-namespace roli {
+namespace chromawave {
 
 using NoteSink = std::function<void(const NoteEvent&)>;
 
@@ -131,4 +131,4 @@ private:
     int nextId_ = 0;
 };
 
-} // namespace roli
+} // namespace chromawave

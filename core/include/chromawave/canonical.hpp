@@ -6,7 +6,7 @@
 #include <optional>
 #include <string>
 
-namespace roli {
+namespace chromawave {
 
 enum class Dimension { Native, Emulated, Absent };
 
@@ -78,4 +78,4 @@ inline bool hasPerNoteBend(const Capabilities& c) {
     return c.glide == Glide::PerNoteBend;
 }
 
-} // namespace roli
+} // namespace chromawave

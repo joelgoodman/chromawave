@@ -5,10 +5,10 @@
 #include <string>
 #include <vector>
 
-#include "roli/arming.hpp"
-#include "roli/input.hpp"
-#include "roli/router.hpp"
-#include "roli/sysex.hpp"
+#include "chromawave/arming.hpp"
+#include "chromawave/input.hpp"
+#include "chromawave/router.hpp"
+#include "chromawave/sysex.hpp"
 
 static int failures = 0;
 static int checks = 0;
@@ -30,20 +30,20 @@ static std::string hex(const std::vector<uint8_t>& v) {
     return s;
 }
 
-static roli::DeviceProfile lumiProfile() {
-    roli::DeviceProfile p;
+static chromawave::DeviceProfile lumiProfile() {
+    chromawave::DeviceProfile p;
     p.id = "roli-lumi-keys";
-    p.caps.press = roli::Press::ChannelAt;
-    p.caps.glide = roli::Glide::PerNoteBend;
-    p.caps.lift = roli::Lift::NoteOffVelocity;
-    p.caps.zones = roli::Zones::MpeLower;
-    p.caps.activation = roli::Activation::SendKeepalive;
+    p.caps.press = chromawave::Press::ChannelAt;
+    p.caps.glide = chromawave::Glide::PerNoteBend;
+    p.caps.lift = chromawave::Lift::NoteOffVelocity;
+    p.caps.zones = chromawave::Zones::MpeLower;
+    p.caps.activation = chromawave::Activation::SendKeepalive;
     p.bendRangeSemitones = 48.0f;
     return p;
 }
 
 static void testSysex() {
-    using namespace roli;
+    using namespace chromawave;
     CHECK(hex(sysex::deviceCommand(sysex::HostCommand::EndApiMode)) ==
           "F0 00 21 10 77 7D 01 02 00 60 F7");
     CHECK(hex(sysex::deviceCommand(sysex::HostCommand::BeginApiMode)) ==
@@ -64,9 +64,9 @@ static void testSysex() {
 
 static void testInputMpe() {
     auto p = lumiProfile();
-    roli::InputAdapter in(p);
-    std::vector<roli::NoteEvent> got;
-    auto sink = [&](const roli::NoteEvent& e) { got.push_back(e); };
+    chromawave::InputAdapter in(p);
+    std::vector<chromawave::NoteEvent> got;
+    auto sink = [&](const chromawave::NoteEvent& e) { got.push_back(e); };
 
     // from captures/029: note_on ch5 note 50 vel 76
     in.feed({0x94, 50, 76}, sink);
@@ -92,12 +92,12 @@ static void testInputMpe() {
 }
 
 static void testInputPolyAt() {
-    roli::DeviceProfile s49;
-    s49.caps.press = roli::Press::PolyAt;
-    s49.caps.glide = roli::Glide::GlobalWheel;
-    roli::InputAdapter in(s49);
-    std::vector<roli::NoteEvent> got;
-    auto sink = [&](const roli::NoteEvent& e) { got.push_back(e); };
+    chromawave::DeviceProfile s49;
+    s49.caps.press = chromawave::Press::PolyAt;
+    s49.caps.glide = chromawave::Glide::GlobalWheel;
+    chromawave::InputAdapter in(s49);
+    std::vector<chromawave::NoteEvent> got;
+    auto sink = [&](const chromawave::NoteEvent& e) { got.push_back(e); };
 
     in.feed({0x90, 60, 100}, sink);
     in.feed({0xA0, 60, 90}, sink);
@@ -113,12 +113,12 @@ static void testInputPolyAt() {
 static void testInputPolyphonicSingleChannel() {
     // Orchid: three-note chord on one channel, then three note-offs.
     // Regression: a per-channel single-slot tracker lost two of the three ids.
-    roli::DeviceProfile orchid;
-    orchid.caps.zones = roli::Zones::MultiPart;
-    roli::InputAdapter in(orchid);
-    in.setChannelRole(1, roli::PartRole::Performance);
-    std::vector<roli::NoteEvent> got;
-    auto sink = [&](const roli::NoteEvent& e) { got.push_back(e); };
+    chromawave::DeviceProfile orchid;
+    orchid.caps.zones = chromawave::Zones::MultiPart;
+    chromawave::InputAdapter in(orchid);
+    in.setChannelRole(1, chromawave::PartRole::Performance);
+    std::vector<chromawave::NoteEvent> got;
+    auto sink = [&](const chromawave::NoteEvent& e) { got.push_back(e); };
 
     in.feed({0x90, 61, 41}, sink);
     in.feed({0x90, 66, 41}, sink);
@@ -132,16 +132,16 @@ static void testInputPolyphonicSingleChannel() {
     CHECK(got.size() == 6);
     for (size_t i = 3; i < 6; ++i) CHECK(got[i].id >= 0);   // every off is matched
     CHECK(in.activeNotes() == 0);
-    CHECK(got[3].role == roli::PartRole::Performance);
+    CHECK(got[3].role == chromawave::PartRole::Performance);
 }
 
 static void testRouterMpe() {
     auto p = lumiProfile();
-    std::vector<roli::Midi3> out;
-    roli::NoteRouter r(roli::OutMode::Mpe, p, [&](const roli::Midi3& m) { out.push_back(m); });
+    std::vector<chromawave::Midi3> out;
+    chromawave::NoteRouter r(chromawave::OutMode::Mpe, p, [&](const chromawave::Midi3& m) { out.push_back(m); });
 
-    roli::NoteEvent a; a.id = 1; a.pitch = 60; a.velocity = 1.0f;
-    roli::NoteEvent b; b.id = 2; b.pitch = 64; b.velocity = 1.0f;
+    chromawave::NoteEvent a; a.id = 1; a.pitch = 60; a.velocity = 1.0f;
+    chromawave::NoteEvent b; b.id = 2; b.pitch = 64; b.velocity = 1.0f;
     r.noteOn(a); r.noteOn(b);
 
     CHECK(out.size() == 2);
@@ -149,12 +149,12 @@ static void testRouterMpe() {
     CHECK((out[0].status & 0x0F) == 1);   // member channel 2 (1-based)
     CHECK((out[1].status & 0x0F) == 2);   // next channel allocated
 
-    roli::NoteEvent press; press.id = 1; press.pitch = 60; press.pressure = 0.5f;
+    chromawave::NoteEvent press; press.id = 1; press.pitch = 60; press.pressure = 0.5f;
     r.update(press);
     CHECK((out[2].status & 0xF0) == 0xD0);
     CHECK((out[2].status & 0x0F) == 1);   // same channel as note 1
 
-    roli::NoteEvent off; off.id = 1; off.pitch = 60;
+    chromawave::NoteEvent off; off.id = 1; off.pitch = 60;
     r.noteOff(off);
     CHECK((out[3].status & 0xF0) == 0x80);
     CHECK((out[3].status & 0x0F) == 1);
@@ -162,12 +162,12 @@ static void testRouterMpe() {
 
 static void testRouterPolyAt() {
     auto p = lumiProfile();
-    std::vector<roli::Midi3> out;
-    roli::NoteRouter r(roli::OutMode::PolyAt, p, [&](const roli::Midi3& m) { out.push_back(m); });
+    std::vector<chromawave::Midi3> out;
+    chromawave::NoteRouter r(chromawave::OutMode::PolyAt, p, [&](const chromawave::Midi3& m) { out.push_back(m); });
 
-    roli::NoteEvent a; a.id = 1; a.pitch = 60; a.velocity = 0.8f;
+    chromawave::NoteEvent a; a.id = 1; a.pitch = 60; a.velocity = 0.8f;
     r.noteOn(a);
-    roli::NoteEvent press; press.id = 1; press.pitch = 60; press.pressure = 0.5f;
+    chromawave::NoteEvent press; press.id = 1; press.pitch = 60; press.pressure = 0.5f;
     r.update(press);
 
     CHECK(out.size() == 2);
@@ -177,8 +177,8 @@ static void testRouterPolyAt() {
 
 static void testArming() {
     auto p = lumiProfile();
-    roli::Arming arm(p, 0);
-    CHECK(arm.state() == roli::ArmState::Arming);
+    chromawave::Arming arm(p, 0);
+    CHECK(arm.state() == chromawave::ArmState::Arming);
 
     auto first = arm.poll(0);
     CHECK(first.size() == 1);                      // topology request goes first
@@ -192,7 +192,7 @@ static void testArming() {
     CHECK(hex(due[0]) == "F0 00 21 10 77 7D 01 02 00 60 F7");
 
     arm.notifyActivity(260'000);
-    CHECK(arm.state() == roli::ArmState::Ready);
+    CHECK(arm.state() == chromawave::ArmState::Ready);
 }
 
 int main() {

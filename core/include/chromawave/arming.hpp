@@ -12,7 +12,7 @@
 #include "canonical.hpp"
 #include "sysex.hpp"
 
-namespace roli {
+namespace chromawave {
 
 enum class ArmState { Idle, Arming, Ready, Stalled };
 
@@ -66,4 +66,4 @@ private:
     bool sentTopology_ = false;
 };
 
-} // namespace roli
+} // namespace chromawave

@@ -10,7 +10,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace roli::sysex {
+namespace chromawave::sysex {
 
 inline uint8_t checksum(const std::vector<uint8_t>& payload) {
     uint32_t c = static_cast<uint32_t>(payload.size()) & 0xFFu;
@@ -63,4 +63,4 @@ inline bool verify(const std::vector<uint8_t>& msg) {
     return checksum(payload) == msg[msg.size() - 2];
 }
 
-} // namespace roli::sysex
+} // namespace chromawave::sysex

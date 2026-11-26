@@ -9,7 +9,7 @@
 
 #include "canonical.hpp"
 
-namespace roli {
+namespace chromawave {
 
 using MidiOut = std::function<void(const Midi3&)>;
 
@@ -119,4 +119,4 @@ private:
     std::array<Slot, 16> slots_{};
 };
 
-} // namespace roli
+} // namespace chromawave

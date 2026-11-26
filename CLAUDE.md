@@ -2,8 +2,12 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Hardware-independent software for expressive / multi-part MIDI controllers (ROLI LUMI
-Keys first, then Kontrol S49 Mk3 and Orchid). `docs/SPEC.md` is the authoritative build
+An open-source, community-sourced instrument: a standalone app + DAW plugin with
+auto-chords, arpeggios and user-authored presets, working with any MIDI controller. It is
+an alternative to ROLI Studio Player (ROLI is shutting down), not a clone of it. The
+header-only core library, **chromawave** (`core/`), handles device activation (e.g.
+arming the LUMI Keys), MIDI → canonical expression events, and MPE / poly-AT / plain
+output. Preset format: `docs/adr/001-preset-format.md`. `docs/SPEC.md` is the build
 spec — rules, architecture, acceptance baselines, work packages and file ownership. Read
 it before non-trivial work. `AGENTS.md` holds the same ground rules in short form.
 
@@ -15,6 +19,8 @@ it before non-trivial work. `AGENTS.md` holds the same ground rules in short for
 - **No firmware/config writes** (flash, firmware packets, device config, factory reset)
   without explicit consent in the conversation. Sending documented query/keepalive
   messages (`endAPIMode`, `requestTopology`, `ping`) is fine.
+- **The project is MIT-licensed.** No GPL/AGPL code may be embedded in anything we ship
+  (so no Surge XT engine). Check a dependency's licence before adding it.
 - **Don't write to LUMI lights** until the LED frame format is decoded (open question).
 - **Automated tests never touch hardware** — they run against capture files. Never
   simulate hardware behaviour in tests to make progress; if blocked on a human, say so
@@ -22,7 +28,7 @@ it before non-trivial work. `AGENTS.md` holds the same ground rules in short for
 - **Nothing from `../tech-stuff`** enters this repo; don't redistribute ROLI binaries,
   firmware, or `.littlefoot` sources. `archive/` is read-only reference — never ship or
   delete it.
-- **Interface headers are frozen.** `core/include/roli/{canonical,input,router,sysex,arming}.hpp`
+- **Interface headers are frozen.** `core/include/chromawave/{canonical,input,router,sysex,arming}.hpp`
   are the contract between work packages. Extend with new headers; changing a signature
   needs an ADR in `docs/adr/NNN-title.md` (template: `000-template.md`) and all callers
   updated in the same change.
@@ -43,7 +49,7 @@ Core (header-only C++20, CMake ≥ 3.20, run from `core/`):
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ctest --test-dir build --output-on-failure      # or ./build/test_core directly
-./build/roli_replay ../captures/029_cold_confirm.jsonl --device lumi   # --device lumi|s49|orchid
+./build/chromawave_replay ../captures/029_cold_confirm.jsonl --device lumi   # --device lumi|s49|orchid
 ```
 
 `test_core` is a single dependency-free binary (custom `CHECK` macro, `test*()` functions
@@ -72,9 +78,9 @@ Python tools (macOS CoreMIDI via `rtmidi`/`mido`, use the repo venv):
 | check | expected |
 |---|---|
 | `test_core` | 45 checks, 0 failures |
-| `roli_replay captures/029_cold_confirm.jsonl --device lumi` | 112 messages → 112 events |
-| `roli_replay captures/002_slide_glide.jsonl --device lumi` | 578 events, 562 with `press=` |
-| `roli_replay captures/034_orchid_bidir.jsonl --device orchid` | 18 events, every note-off `id >= 0` |
+| `chromawave_replay captures/029_cold_confirm.jsonl --device lumi` | 112 messages → 112 events |
+| `chromawave_replay captures/002_slide_glide.jsonl --device lumi` | 578 events, 562 with `press=` |
+| `chromawave_replay captures/034_orchid_bidir.jsonl --device orchid` | 18 events, every note-off `id >= 0` |
 
 - New protocol facts go into `docs/PROTOCOL.md` with the capture cited.
 
@@ -88,11 +94,11 @@ device bytes ──InputAdapter──▶ NoteEvent ──NoteRouter──▶ MPE
 
 | layer | file |
 |---|---|
-| model: `NoteEvent`, capability enums, `DeviceProfile`, part roles | `core/include/roli/canonical.hpp` |
-| codec: ROLI SysEx build/verify, 7-bit LSB-first bit packing, checksum | `core/include/roli/sysex.hpp` |
-| activation: device state machine, `endAPIMode` keepalive | `core/include/roli/arming.hpp` |
-| input: MIDI → canonical, one adapter driven by capabilities | `core/include/roli/input.hpp` |
-| output: canonical → MPE / poly-AT / plain | `core/include/roli/router.hpp` |
+| model: `NoteEvent`, capability enums, `DeviceProfile`, part roles | `core/include/chromawave/canonical.hpp` |
+| codec: ROLI SysEx build/verify, 7-bit LSB-first bit packing, checksum | `core/include/chromawave/sysex.hpp` |
+| activation: device state machine, `endAPIMode` keepalive | `core/include/chromawave/arming.hpp` |
+| input: MIDI → canonical, one adapter driven by capabilities | `core/include/chromawave/input.hpp` |
+| output: canonical → MPE / poly-AT / plain | `core/include/chromawave/router.hpp` |
 
 Transport (ports, timestamps) belongs to the host app, not the core. The planned JUCE
 plugin/standalone (`app/`) consumes the core and must not modify it. The capability model

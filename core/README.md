@@ -1,4 +1,4 @@
-# roli_core
+# chromawave_core
 
 Header-only C++20 expression core. No JUCE, no audio, no plugin host — it turns
 device MIDI into canonical events and back out in whatever form a synth wants.
@@ -9,11 +9,11 @@ Design contract: `../docs/EXPRESSION-MODEL.md`. Protocol facts: `../docs/PROTOCO
 
 | header | role |
 |---|---|
-| `roli/canonical.hpp` | `NoteEvent`, capability enums, `DeviceProfile`, part roles |
-| `roli/sysex.hpp` | ROLI packet builder, 7-bit bit packing, checksum (+ verify) |
-| `roli/arming.hpp` | activation state machine, `endAPIMode` keepalive |
-| `roli/input.hpp` | MIDI → canonical, one adapter driven by capabilities |
-| `roli/router.hpp` | canonical → MPE / poly-AT / plain MIDI |
+| `chromawave/canonical.hpp` | `NoteEvent`, capability enums, `DeviceProfile`, part roles |
+| `chromawave/sysex.hpp` | ROLI packet builder, 7-bit bit packing, checksum (+ verify) |
+| `chromawave/arming.hpp` | activation state machine, `endAPIMode` keepalive |
+| `chromawave/input.hpp` | MIDI → canonical, one adapter driven by capabilities |
+| `chromawave/router.hpp` | canonical → MPE / poly-AT / plain MIDI |
 
 ## Build and test
 
@@ -29,9 +29,9 @@ capture corpus (`../captures/`), not from the implementation.
 ## Replay real captures
 
 ```
-./build/roli_replay ../captures/029_cold_confirm.jsonl --device lumi
-./build/roli_replay ../captures/034_orchid_bidir.jsonl --device orchid
-./build/roli_replay ../captures/002_slide_glide.jsonl  --device lumi   # 562 pressure events
+./build/chromawave_replay ../captures/029_cold_confirm.jsonl --device lumi
+./build/chromawave_replay ../captures/034_orchid_bidir.jsonl --device orchid
+./build/chromawave_replay ../captures/002_slide_glide.jsonl  --device lumi   # 562 pressure events
 ```
 
 Replay is the acceptance mechanism: if a change breaks parsing of a real capture,
