@@ -19,7 +19,7 @@ Three deliverables, in dependency order:
 1. **`chromawave_core`** — header-only C++20 library: device activation, MIDI → canonical
    expression events, canonical → MIDI output (MPE / poly-AT / plain), definitions
    of device capability profiles. No JUCE, no audio, no UI, no hardware calls.
-2. **A plugin + standalone app** (JUCE shell) that hosts `chromawave_core`, plays the
+2. **A plugin + standalone app** (framework per WP-4) that hosts `chromawave_core`, plays the
    user's instrument content, and exposes chord/arp/scale on the host side.
 3. **A device doctor** — identifies a connected controller, reports its capabilities
    and activation state, and records captures for support.
@@ -173,13 +173,14 @@ Layers, bottom-up:
 
 | layer | responsibility | file |
 |---|---|---|
-| transport | open ports, timestamps, raw bytes | host app (JUCE/CoreMIDI), not core |
+| transport | open ports, timestamps, raw bytes | host app (plugin framework / CoreMIDI), not core |
 | activation | device state machine, keepalive, doctor states | `core/include/chromawave/arming.hpp` |
 | codec | ROLI packet build/verify, bit packing | `core/include/chromawave/sysex.hpp` |
 | input | MIDI bytes → `NoteEvent`, capability-driven | `core/include/chromawave/input.hpp` |
 | model | `NoteEvent`, capabilities, profiles, part roles | `core/include/chromawave/canonical.hpp` |
 | harmony | chords/arp/scale, host-side, bypassable | to be built (`core/harmony/`) |
 | output | `NoteEvent` → MPE / poly-AT / plain | `core/include/chromawave/router.hpp` |
+| sound | `NoteEvent` → audio: sample + synth voices on one voice core; SFZ import bridge (ADR 002) | to be built (`engine/`) |
 
 The **capability model is the contract**: `docs/EXPRESSION-MODEL.md`. Devices declare
 what they have; behaviour follows from that. Never branch on a device name inside
@@ -284,13 +285,14 @@ them autonomously.
 | WP-1 | **Profile registry** — profiles as data, match by VID/PID/name, unit tests | `core/include/chromawave/profile.hpp`, `core/profiles/`, `core/tests/test_profile.cpp` | core interfaces | three profiles load, match, and drive `InputAdapter`/`Arming`; tests pass |
 | WP-2 | **LUMI LED decode [HW]** — decode `0x30`/`0x50`/`10 02` frames from existing captures; only then attempt a write | `docs/LED-PROTOCOL.md`, `tools/led_*.py` | captures 002/006/008 | frame structure documented with evidence; no writes until documented |
 | WP-3 | **Config write [HW]** — resolve `0x76` addressing; one checkbox toggle in a different mode per experiment | `docs/CONFIG-PROTOCOL.md`, `tools/config_*.py` | human at device | a setting is changed from our code and verified by the device's own UI |
-| WP-4 | **JUCE shell** — plugin + standalone consuming `chromawave_core` only | `app/`, `app/CMakeLists.txt` | WP-1 | `auval` passes; plays MPE from LUMI; no core modifications |
+| WP-4 | **App shell** — standalone app + DAW plugin (VST3, CLAP, AU) consuming `chromawave_core` and the WP-11 engine only. Framework must keep shipped binaries MIT-compatible: candidates iPlug2 (zlib-like), DPF (ISC) or the VST3 (MIT since 3.8) + CLAP (MIT) SDKs directly; JUCE only if its non-AGPL licence terms are accepted. Choice recorded in an ADR before code (licences checked at source) | `app/`, `app/CMakeLists.txt`, `docs/adr/` (framework ADR) | WP-1, WP-11 | framework ADR accepted; plugin validators pass for each format shipped (e.g. `auval` for AU); plays MPE from LUMI; no core modifications |
 | WP-5 | **MPE output validation** — drive a third-party MPE synth (Surge XT) from captures, verify pressure/bend | `app/`, `docs/MPE-VALIDATION.md` | WP-4 | pressure and bend audibly/measurably correct; report with evidence |
 | WP-6 | **S49 profile [HW]** — capture + profile + poly-AT→MPE test | `docs/devices/kontrol-s49.md`, `captures/s49_*` | hardware | profile written; `A0` pressure drives MPE output |
 | WP-7 | **Orchid completion [HW]** — bass/drums/chord-button captures | `docs/devices/orchid.md`, `captures/orchid_*` | hardware | four channels captured; clock-stall retested |
 | WP-8 | **Harmony engine** — chords/arp/scale, host-side, bypassable, no hardware | `core/harmony/`, `core/tests/test_harmony.cpp` | core | deterministic unit tests; documented interaction with on-device harmony |
 | WP-9 | **CI + corpus harness** — run tests and replay counts on every change | `.github/workflows/ci.yml`, `tools/check.sh` | WP-1 | CI green; baseline counts enforced |
 | WP-10 | **Preservation + release readiness** — firmware/config reality, what ships, what must not | `docs/RELEASE-READINESS.md` | — | checklist with evidence status per item |
+| WP-11 | **Sound engine** — MIT, expression-first; one voice core for sample and oscillator sources; SFZ import bridge for a documented opcode subset (ADR 002). No hardware, no plugin framework | `engine/`, `engine/tests/`, `docs/SFZ-SUPPORT.md`, `THIRD_PARTY_NOTICES` | core interfaces | (1) SFZ parser + subset translation pass unit tests on the CC0 libraries named in ADR 001, and skipped opcodes are reported; (2) replaying `captures/002_slide_glide.jsonl` through the engine shows per-voice pitch and filter following the recorded glide and pressure (offline render, asserted numerically); (3) oscillator source plays through the same voice core; (4) no allocation or locking on the audio thread, checked by test. Disk streaming is a later milestone |
 
 ### 8.1 Swarm protocol
 

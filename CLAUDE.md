@@ -101,7 +101,7 @@ device bytes ──InputAdapter──▶ NoteEvent ──NoteRouter──▶ MPE
 | input: MIDI → canonical, one adapter driven by capabilities | `core/include/chromawave/input.hpp` |
 | output: canonical → MPE / poly-AT / plain | `core/include/chromawave/router.hpp` |
 
-Transport (ports, timestamps) belongs to the host app, not the core. The planned JUCE
+Transport (ports, timestamps) belongs to the host app, not the core. The planned app shell
 plugin/standalone (`app/`) consumes the core and must not modify it. The capability model
 in `docs/EXPRESSION-MODEL.md` is the design contract — design against it, not one device.
 

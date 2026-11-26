@@ -51,4 +51,4 @@ it shows up as a count or an unmatched note id, not as a unit-test opinion.
 * Device profile registry (profiles are currently constructed in tests/replay).
 * Config writes (`0x76` addressing still unresolved).
 * LED frames (`0x30`/`0x50`, `10 02`) — decode before writing anything.
-* JUCE shell / plugin; that consumes this core, it does not live in it.
+* App shell / plugin (SPEC WP-4); that consumes this core, it does not live in it.
