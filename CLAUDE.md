@@ -1,0 +1,129 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Hardware-independent software for expressive / multi-part MIDI controllers (ROLI LUMI
+Keys first, then Kontrol S49 Mk3 and Orchid). `docs/SPEC.md` is the authoritative build
+spec — rules, architecture, acceptance baselines, work packages and file ownership. Read
+it before non-trivial work. `AGENTS.md` holds the same ground rules in short form.
+
+## Hard rules (violating any is a defect)
+
+- **No invented claims.** Every protocol fact or capability must cite a file in
+  `captures/` or a doc in `docs/`. Unverified ideas are labelled hypotheses. If a doc
+  contradicts a capture, the capture wins and the doc gets fixed.
+- **No firmware/config writes** (flash, firmware packets, device config, factory reset)
+  without explicit consent in the conversation. Sending documented query/keepalive
+  messages (`endAPIMode`, `requestTopology`, `ping`) is fine.
+- **Don't write to LUMI lights** until the LED frame format is decoded (open question).
+- **Automated tests never touch hardware** — they run against capture files. Never
+  simulate hardware behaviour in tests to make progress; if blocked on a human, say so
+  and stop.
+- **Nothing from `../tech-stuff`** enters this repo; don't redistribute ROLI binaries,
+  firmware, or `.littlefoot` sources. `archive/` is read-only reference — never ship or
+  delete it.
+- **Interface headers are frozen.** `core/include/roli/{canonical,input,router,sysex,arming}.hpp`
+  are the contract between work packages. Extend with new headers; changing a signature
+  needs an ADR in `docs/adr/NNN-title.md` (template: `000-template.md`) and all callers
+  updated in the same change.
+- **Never branch on a device name inside the core.** Behaviour follows from declared
+  capabilities. Adding a device = profile + captures + capability-matrix row, no core
+  changes; needing a core change is an architecture bug to report.
+- **Absent dimensions stay absent** (`std::optional`), never defaulted or synthesised.
+- **Hardware tests with a human:** ask them to hold a key and reply "down", then capture.
+  Don't use timed windows — they have repeatedly failed here.
+- Unresolved questions live in `docs/OPEN-QUESTIONS.md`; resolve by capture, then move
+  the answer into `docs/PROTOCOL.md` / `docs/EXPRESSION-MODEL.md` and delete the row.
+
+## Commands
+
+Core (header-only C++20, CMake ≥ 3.20, run from `core/`):
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure      # or ./build/test_core directly
+./build/roli_replay ../captures/029_cold_confirm.jsonl --device lumi   # --device lumi|s49|orchid
+```
+
+`test_core` is a single dependency-free binary (custom `CHECK` macro, `test*()` functions
+in `core/tests/test_core.cpp`); there is no per-test filter — comment out calls in `main`
+if you need to isolate one.
+
+Python tools (macOS CoreMIDI via `rtmidi`/`mido`, use the repo venv):
+
+```bash
+.venv/bin/python tools/lumi_capture.py --list
+.venv/bin/python tools/lumi_capture.py --port LUMI --out captures/x.jsonl --seconds 15
+.venv/bin/python tools/lumi_analyze.py captures/x.jsonl
+.venv/bin/python tools/lumi_arm.py --mode end-only --seconds 15
+.venv/bin/python tools/lumi_send.py --command endAPIMode
+.venv/bin/python tools/blocks_server.py decode captures/hub_12910_raw.bin
+.venv/bin/python tools/usbwatch.py --seconds 60
+```
+
+### Definition of done for any change
+
+- Build + `ctest` pass.
+- New behaviour has at least one check whose expected value comes from a capture, not
+  from the implementation.
+- Replay counts still match for affected captures. Known-good baselines (do not regress):
+
+| check | expected |
+|---|---|
+| `test_core` | 45 checks, 0 failures |
+| `roli_replay captures/029_cold_confirm.jsonl --device lumi` | 112 messages → 112 events |
+| `roli_replay captures/002_slide_glide.jsonl --device lumi` | 578 events, 562 with `press=` |
+| `roli_replay captures/034_orchid_bidir.jsonl --device orchid` | 18 events, every note-off `id >= 0` |
+
+- New protocol facts go into `docs/PROTOCOL.md` with the capture cited.
+
+## Architecture
+
+```
+device bytes ──InputAdapter──▶ NoteEvent ──NoteRouter──▶ MPE / PolyAT / Plain MIDI
+     ▲                             ▲
+  Arming (keepalive)        Harmony (chord/arp/scale, host-side, not built yet)
+```
+
+| layer | file |
+|---|---|
+| model: `NoteEvent`, capability enums, `DeviceProfile`, part roles | `core/include/roli/canonical.hpp` |
+| codec: ROLI SysEx build/verify, 7-bit LSB-first bit packing, checksum | `core/include/roli/sysex.hpp` |
+| activation: device state machine, `endAPIMode` keepalive | `core/include/roli/arming.hpp` |
+| input: MIDI → canonical, one adapter driven by capabilities | `core/include/roli/input.hpp` |
+| output: canonical → MPE / poly-AT / plain | `core/include/roli/router.hpp` |
+
+Transport (ports, timestamps) belongs to the host app, not the core. The planned JUCE
+plugin/standalone (`app/`) consumes the core and must not modify it. The capability model
+in `docs/EXPRESSION-MODEL.md` is the design contract — design against it, not one device.
+
+Non-obvious facts that shape the code:
+
+- **The LUMI is inert on USB until armed.** It emits nothing until the host sends
+  `endAPIMode` (`F0 00 21 10 77 7D 01 02 00 60 F7`) every ~200 ms, plus `requestTopology`
+  once. `beginAPIMode` puts it in raw-touch mode (no notes) — don't use it. Evidence:
+  `captures/029_cold_confirm.jsonl`.
+- **LUMI is 4D, not 5D**: no slide/timbre, `CC74` never sent. Press = channel pressure
+  (`D0`); the poly-AT setting produces *no* pressure. Glide = per-note pitch bend through
+  a 48-semitone range with **no RPN sent**, so range comes from the profile.
+- **Note identity is keyed by (channel, pitch)**, not channel — Orchid sends multi-note
+  chords on one channel, and a chord appears on both ch1 and ch3 (parts must not be merged).
+- Channel pressure and program change are **2-byte** messages; the replay parser once
+  dropped all 562 pressure events by assuming 3 bytes.
+- Device profiles are data (see SPEC §6 JSON shape); a registry doesn't exist yet —
+  profiles are currently constructed in tests and `replay.cpp`.
+
+## Captures
+
+`captures/*.jsonl` are the regression corpus and the only admissible evidence. Format:
+an optional `{"kind":"header",...}` line, then one event per line with `t_host`,
+`t_delta`, raw `bytes` (SysEx kept whole), `n`. Never normalise or edit captures; add new
+ones with `lumi_capture.py`.
+
+## Parallel work
+
+SPEC §8 assigns work packages (WP-1…WP-10) to disjoint path sets — one owner per path set;
+don't edit outside yours. `[HW]` packages need a human and a device; don't start them
+autonomously. Report format (appended to the package's doc): What changed · Files · Tests
+run and result · Captures added · Open questions · Confidence (with evidence).

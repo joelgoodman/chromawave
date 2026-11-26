@@ -1,0 +1,14 @@
+{"kind": "header", "label": "input_only", "port": "Orchid", "wall_clock": 1795726654.080787, "perf_counter_zero": 955343.335044583, "keep_sensing": false}
+{"t_host": 6.679468750022352, "t_delta": 0.0, "bytes": [128, 64, 0], "n": 0, "status": "note_off", "channel": 1}
+{"t_host": 6.679569833097048, "t_delta": 0.0, "bytes": [128, 56, 0], "n": 1, "status": "note_off", "channel": 1}
+{"t_host": 6.679596000001766, "t_delta": 0.0, "bytes": [128, 59, 0], "n": 2, "status": "note_off", "channel": 1}
+{"t_host": 6.679615917033516, "t_delta": 0.0, "bytes": [130, 64, 0], "n": 3, "status": "note_off", "channel": 3}
+{"t_host": 6.679633083054796, "t_delta": 0.0, "bytes": [130, 56, 0], "n": 4, "status": "note_off", "channel": 3}
+{"t_host": 6.679649083060212, "t_delta": 0.0, "bytes": [130, 59, 0], "n": 5, "status": "note_off", "channel": 3}
+{"t_host": 7.135379292070866, "t_delta": 0.45585275000000003, "bytes": [144, 55, 24], "n": 6, "status": "note_on", "channel": 1}
+{"t_host": 7.135505083017051, "t_delta": 0.45585275000000003, "bytes": [144, 59, 24], "n": 7, "status": "note_on", "channel": 1}
+{"t_host": 7.135526250000112, "t_delta": 0.45585275000000003, "bytes": [144, 62, 24], "n": 8, "status": "note_on", "channel": 1}
+{"t_host": 7.1355498330667615, "t_delta": 0.45585275000000003, "bytes": [146, 55, 24], "n": 9, "status": "note_on", "channel": 3}
+{"t_host": 7.1355690830387175, "t_delta": 0.45585275000000003, "bytes": [146, 59, 24], "n": 10, "status": "note_on", "channel": 3}
+{"t_host": 7.135582291986793, "t_delta": 0.45585275000000003, "bytes": [146, 62, 24], "n": 11, "status": "note_on", "channel": 3}
+{"kind": "trailer", "events": 12, "duration": 8.026750292046927}

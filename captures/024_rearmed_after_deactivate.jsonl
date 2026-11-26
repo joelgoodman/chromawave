@@ -1,0 +1,6 @@
+{"kind": "header", "label": "rearmed_after_deactivate", "port": "LUMI Keys BLOCK", "wall_clock": 1795192787.526721, "perf_counter_zero": 625074.794825541, "keep_sensing": false}
+{"t_host": 0.42029970907606184, "t_delta": 0.0, "bytes": [240, 0, 33, 16, 119, 125, 0, 0, 0, 0, 32, 0, 0, 109, 247], "n": 0, "status": "system"}
+{"t_host": 1.3203109999885783, "t_delta": 0.8999940000000001, "bytes": [240, 0, 33, 16, 119, 125, 0, 0, 0, 0, 32, 0, 0, 109, 247], "n": 1, "status": "system"}
+{"t_host": 2.320740916999057, "t_delta": 1.000483625, "bytes": [240, 0, 33, 16, 119, 125, 0, 0, 0, 0, 32, 0, 0, 109, 247], "n": 2, "status": "system"}
+{"t_host": 3.320872458978556, "t_delta": 1.000063375, "bytes": [240, 0, 33, 16, 119, 125, 0, 0, 0, 0, 32, 0, 0, 109, 247], "n": 3, "status": "system"}
+{"kind": "trailer", "events": 4, "duration": 4.053797375061549}

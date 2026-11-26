@@ -1,0 +1,122 @@
+
+=====    0.00s change #1
++-o Root  <class IORegistryEntry, id 0x100000100, retain 37>
+  +-o AppleT8132USBXHCI@02000000  <class AppleT8132USBXHCI, id 0x100000581, registered, matched, active, busy 0 (9240 ms), retain 99>
+  +-o AppleT8132USBXHCI@01000000  <class AppleT8132USBXHCI, id 0x10000044a, registered, matched, active, busy 0 (2071 ms), retain 61>
+  +-o AppleT8132USBXHCI@00000000  <class AppleT8132USBXHCI, id 0x100000456, registered, matched, active, busy 0 (7371 ms), retain 48>
+
+=====    0.21s change #2
++-o Root  <class IORegistryEntry, id 0x100000100, retain 37>
+  +-o AppleT8132USBXHCI@02000000  <class AppleT8132USBXHCI, id 0x100000581, registered, matched, active, busy 0 (9240 ms), retain 99>
+  +-o AppleT8132USBXHCI@01000000  <class AppleT8132USBXHCI, id 0x10000044a, registered, matched, active, busy 0 (2071 ms), retain 61>
+  +-o AppleT8132USBXHCI@00000000  <class AppleT8132USBXHCI, id 0x100000456, registered, matched, active, busy 0 (7371 ms), retain 50>
+
+=====    0.62s change #3
++-o Root  <class IORegistryEntry, id 0x100000100, retain 37>
+  +-o AppleT8132USBXHCI@02000000  <class AppleT8132USBXHCI, id 0x100000581, registered, matched, active, busy 0 (9240 ms), retain 99>
+  +-o AppleT8132USBXHCI@01000000  <class AppleT8132USBXHCI, id 0x10000044a, registered, matched, active, busy 0 (2071 ms), retain 61>
+  +-o AppleT8132USBXHCI@00000000  <class AppleT8132USBXHCI, id 0x100000456, registered, matched, active, busy 0 (7371 ms), retain 48>
+
+=====    1.26s change #4
++-o Root  <class IORegistryEntry, id 0x100000100, retain 37>
+  +-o AppleT8132USBXHCI@02000000  <class AppleT8132USBXHCI, id 0x100000581, registered, matched, active, busy 0 (9240 ms), retain 99>
+  +-o AppleT8132USBXHCI@01000000  <class AppleT8132USBXHCI, id 0x10000044a, registered, matched, active, busy 0 (2071 ms), retain 61>
+  +-o AppleT8132USBXHCI@00000000  <class AppleT8132USBXHCI, id 0x100000456, registered, matched, active, busy 1 (7556 ms), retain 82>
+    +-o Orchid@00100000  <class IOUSBHostDevice, id 0x1001dadc9, registered, matched, active, busy 1 (184 ms), retain 51>
+
+=====    1.47s change #5
++-o Root  <class IORegistryEntry, id 0x100000100, retain 37>
+  +-o AppleT8132USBXHCI@02000000  <class AppleT8132USBXHCI, id 0x100000581, registered, matched, active, busy 0 (9240 ms), retain 99>
+  +-o AppleT8132USBXHCI@01000000  <class AppleT8132USBXHCI, id 0x10000044a, registered, matched, active, busy 0 (2071 ms), retain 61>
+  +-o AppleT8132USBXHCI@00000000  <class AppleT8132USBXHCI, id 0x100000456, registered, matched, active, busy 0 (7626 ms), retain 82>
+    +-o Orchid@00100000  <class IOUSBHostDevice, id 0x1001dadc9, registered, matched, active, busy 0 (254 ms), retain 46>
+
+=====    1.68s change #6
++-o Root  <class IORegistryEntry, id 0x100000100, retain 37>
+  +-o AppleT8132USBXHCI@02000000  <class AppleT8132USBXHCI, id 0x100000581, registered, matched, active, busy 0 (9240 ms), retain 99>
+  +-o AppleT8132USBXHCI@01000000  <class AppleT8132USBXHCI, id 0x10000044a, registered, matched, active, busy 0 (2071 ms), retain 61>
+  +-o AppleT8132USBXHCI@00000000  <class AppleT8132USBXHCI, id 0x100000456, registered, matched, active, busy 0 (7628 ms), retain 82>
+    +-o Orchid@00100000  <class IOUSBHostDevice, id 0x1001dadc9, registered, matched, active, busy 0 (256 ms), retain 46>
+
+===== audio sample
+Audio:
+
+    Devices:
+
+        Heuston Microphone:
+
+          Input Channels: 1
+          Manufacturer: Apple Inc.
+          Current SampleRate: 48000
+          Transport: Unknown
+          Input Source: Default
+
+        Orchid:
+
+          Input Channels: 2
+          Manufacturer: Telepathic Instruments
+          Current SampleRate: 44100
+          Transport: USB
+          Input Source: Default
+
+        MacBook Pro Microphone:
+
+          Default Input Device: Yes
+          Input Channels: 1
+          Manufacturer: Apple Inc.
+          Current SampleRate: 48000
+          Transport: Built-in
+          Input Source: MacBook Pro Microphone
+
+        MacBook Pro Speakers:
+
+          Default Output Device: Yes
+          Default System Output Device: Yes
+          Manufacturer: Apple Inc.
+          Output Channels: 2
+          Current SampleRate: 44100
+          Transport: Built-in
+          Output Source: MacBook Pro Speakers
+
+        MOTIV Mix Virtual:
+
+          Input Channels: 2
+          Manufacturer: Shure Inc
+          Output Channels: 2
+          Current SampleRate: 48000
+          Transport: Virtual
+          Input Source: MOTIV Mix Virtual Output
+          Output Source: MOTIV Mix Virtual Input
+
+        LoomAudioDevice:
+
+          Input Channels: 2
+          Manufacturer: Loom
+          Output Channels: 2
+          Current SampleRate: 48000
+          Transport: Virtual
+          Input Source: Default
+          Output Source: Default
+
+        Line-in (Ch 8):
+
+          Input Channels: 2
+          Manufacturer: Rogue Amoeba Software, Inc.
+          Current SampleRate: 44100
+          Transport: Virtual
+          Input Source: Default
+
+        SM7B Ch3:
+
+          Input Channels: 2
+          Manufacturer: Rogue Amoeba Software, Inc.
+          Current SampleRate: 44100
+          Transport: Virtual
+          Input Source: Default
+
+        Aggregate Device:
+
+          Manufacturer: Apple Inc.
+          Current SampleRate: 0
+          Transport: Unknown
+

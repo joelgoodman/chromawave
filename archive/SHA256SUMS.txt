@@ -1,0 +1,487 @@
+dee315eaeb82170ed46583f15ae11c7706ce5376f6fcb18b71b6c29f1bb984e8  archive/ROLI Hardware Driver
+879605e2a8588b1f7dda3ed90c3ce23bf9d044c998223c42cfc0407b53b12789  archive/apps/ROLI Connect.app/Contents/CodeResources
+8d0358941ca971e30ede4e37bb03922c9aef8da58a1986b02c99a30d007c2fbc  archive/apps/ROLI Connect.app/Contents/_CodeSignature/CodeResources
+ef819e29e8f2f942711499168abf3c1296cffc4933ff3c38dddf6a39f08e11e3  archive/apps/ROLI Connect.app/Contents/MacOS/ROLI Connect
+a54cc2f9bf421254831b16e87e7051f0eb371064f2dfa1f9289dda3ece097277  archive/apps/ROLI Connect.app/Contents/Resources/icon.icns
+a99aa8c54bf6f023a8bf5cf46252a1ab4031d99a9ce241bdc554927accba7de2  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/firmware/default/seaboardblock.littlefoot
+230de83b3bce255272aa72fc0950b454d199f0248639373ee0ca330bfd9db1e2  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/firmware/default/loopblock.littlefoot
+d77c010f920e1803fa391125ff96a1a7d9040dc9014cbd56336d422145b2e373  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/firmware/default/padblock.littlefoot
+3a0bd9a2296d826bb53d6b2eb42a9633af0164bbec36e7f23dca7ccb067ced10  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/firmware/garageband/seaboardblock.littlefoot
+cbe716673987f6941118aa09784b9bee9a54aef86aec88d22466ffb4272b28db  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/firmware/garageband/loopblock.littlefoot
+58846bddc9f59ffe2df669c731e4d10a1b054aad194262d69b9e62b14be86155  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/firmware/garageband/padblock.littlefoot
+8ded307fb73b507123c3b4d3ba94f485a0944cd2ff3994cbe98e75812ecf25fc  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/locales/en.json
+ed52d5c9b9bccb56cb27030e867c95c37ba658534bc6fc1ef42cf96059ee855e  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/songmaker-kit/hiphop.png
+2e3206e972e87d08d4a5c2e4a6fe0f6e3d2f54312728df6272a323a25f85087e  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/songmaker-kit/hiphop.jpg
+b9044cf9b898c476f8d9b10117e7d257c68051becf80c62f85b673947d8a78d4  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/songmaker-kit/rock.png
+55718ec99cff820b1376268fa894d24c97fe3609b16aff3dd4ca5a4ea0851225  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/songmaker-kit/rock.jpg
+c056ee3286947065db258b43790dd321cc1dbd60296215b8df34840d77d28426  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/songmaker-kit/house.png
+22266beafe622e56dc95545cbee31a05f08f71cb554ba0bc7a3d0635179de949  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/songmaker-kit/house.jpg
+56462e61fd09a45fae1f119125fcf2449bcfc9d071c032fff3bb1f4bc63faab1  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/songmaker-kit/songmaker-welcome-bg.png
+279447e144dae0927a38f66104bcf36a7b05e10d93a83a546a180229c240d078  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/songmaker-kit/4.png
+746bcf1e0319d6372cde943f499f7f520e56346f70441e0991e03614622dd734  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/songmaker-kit/5.png
+6eb35eedebd4d1f3d5270c291970ca0a0452a466ef5db2d51d914d4968ed3b58  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/songmaker-kit/2.png
+920123917b4225bca50c87a807a980a1f4474e579ba76cea7f1872e92bf17a07  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/songmaker-kit/3.png
+0fb14a36be7f7e013c56ba826d073cb2a463f8613b020186c330c3e8cdd30ac1  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/songmaker-kit/1.png
+40f969efd0c2a8211dfe95dd1b1487b0f4486457953ccd6b98a3584f1826a017  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/products/airwave.png
+1c0d227001413a3592e3ccad7e61e30f8a912a3eea5cc20e10d26e2f2029609e  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/products/lightpad.png
+87961d76ea670850b5ca547f535a934f165003b3daf42b8a7d1c08243f997279  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/products/live-block.png
+175bbf8c50a225c45a23c1e8da728212476752f1799e2454f91d45cab343d667  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/products/ROLI_Piano.png
+9d263ef553bb023e6271683ff290150a90e957e7b193edda5c2d43448c705019  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/products/touch-block.png
+7b917c3323b1d8243fa3ff192964912ff3f50248e233069fc4c11496711f466d  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/products/songmaker-kit.png
+3b8dccc82cc80b389c016ca0b0344b9602fd7d89ccdb6a1a489e1f387cb57b99  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/products/dev-block.png
+64e7b6c6a89ba44ba7ac837626d1f10e4af2dfa88850a805ad58408fb24a5307  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/products/seaboard.png
+be66b6ce0c4c9a95b0ed979ddb2e195ac0ddbaae50f9256ebba7c404f35c4d1f  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/products/loop-block.png
+2ac6d9e58c7b17320bbe3386ca1203735244846b5870a26763afca267bf50732  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/products/lumikeyboard.png
+19adf1fa84f410e0c7835ceed71796285e51cf8b278076b4070cfb4424fd05d9  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/flow-welcome-step/background.png
+38168595d706325216f8f60eb455529b19a024c979aef30929f666bcdfa79b2e  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/lightpad-side.png
+44e14e8c29b809c33f14d9c2e23f38f84db4b82dc53d539776e20c086cd98706  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/roli-logo.png
+ef47d6bd8798240f3cfdbe09671a9420dadc02de559f7358560ee15191cf9d8c  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/learn-products/roli-studio.png
+fa0a9e69bdad44cb2aa9a2244a56e8bb419a31fa14cc245c8c6cea8a8b4ce910  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/learn-products/seaboard-grand.png
+8f24e141fb3d97fabd5d640c8221ba92be23cadf4c408878e6899efa7bc4d303  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/learn-products/seaboard-rise2.png
+8daffc5062a1108bd703e5a45d6ee1b7d12afd20a1e6cfc0bd0c1c2b49aeb05e  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/learn-products/cypher2.png
+e65c675bc59baf3bb804a295a0329dec6105447375b27c527e314966799ea7d6  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/learn-products/lumi-keys-se.png
+a1bfdcf4ab1b812724720afe48ea04b21966b822ece64d91e10d647ce9e9cd18  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/learn-products/sounds.png
+8f4c195ab41e874dee290da949615f8c0bccdf742052ee3622acd922936be587  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/learn-products/equator2.png
+3c1dfa5d7689ab13dce78f6d100a8c6da81138a73ac8e72ce7ed61127923e6d6  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/learn-products/strobe2.png
+c25a0791aa8c419a26e2b73fec0379c911621cf16e4d61d4162c086d428874ea  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/about/roli-logo.png
+d8ef27fe4fbfd7549ff08cb71632bbe8ae59423c1b5932607b676d23506d2a2d  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/about/background.png
+9fa1a7360d17bd52bdb7bb503af9c42502de427a0032d22d122519214d370eb6  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/unauthed-header-bg.png
+c835b686de50252cbaf8be052089e78f741f923d4b0e0cde2ea4d3188e8d9546  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/garageband-logo.png
+241504a32c3bc89c53ddc260e7f3bb48449cbd1b7dec334b0621c20190354ccd  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/common/screen-header-bg.png
+3afab2b5db53f2f13685b3d88baa1762e19c84ea08022da6265d210a1369dcf1  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/common/laptop-header-bg.png
+2a277c26f71542fe58943b6c65261617c5102f8e38b118f21db05d2f7e2b9f53  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/common/laptop-header-bg@3x.png
+d6efc235c83850b4adc750daa74d2632b91a3e28036878a94cf155cc8896dd6b  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/common/laptop-header-bg@2x.png
+83914e30b95da89f4317174a9e6a3bde3a1c6cfc7f9c669eaa5c11f7b908cccf  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/artists/midi-matilda.jpg
+2d8665cf42b55b3fd038c92068ab969fae581f01861f6c824633ce75c0decdd9  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/artists/parisi.jpg
+d52dfdffec9c3c2b9054ed2f6c5e4ee96707a8ed085a5404254e4c22122c3a1a  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/artists/lp-giobbi.jpg
+bb9d8b5dbea3f715d84909061fd5650c1548880a7b9580088ba017ae6cee74ef  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/artists/wildcardz.jpg
+e1c922c786f0778ccbc0b112bb8fc0ec78dc87a1b7aaaeddf8648343cb6c25c6  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/usb-c-cable.png
+4c06834def282419f78609670c1121c6b35b93f0a266f7314e5c7cc1322dc7c9  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/flow-connect-hardware/product-rise-25.png
+b86bd1993dcf3521abc526cb0a256473142b25056fad910e92b981facc0f06c5  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/flow-connect-hardware/product-songmaker-kit.png
+42a46e0c7f1564a518c6f4234a7da652f4c094a69e780f7332f7e7a80ff4e18d  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/flow-connect-hardware/vertical-usbc.png
+e41cf93c58b9c279ab7f09c1e1535807d3bdec18f7131fc90c790fdf99f40dd7  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/images/garageband-welcome-bg.png
+82e8ede7f61d8d9cb2a9e5806ccd47842e1a870b31cfce1134e1e4578680b57d  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/anims/tutorial/register-software.json
+fe3b9849d6b8eb7fc9d31573aefb485a95c73ff8c98952d2f2ca31484ec68b1b  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/anims/tutorial/what-is-dashboard.json
+93e27b012b6d0555eefcff8b3a3680df5a981bdb6a0887334bd8d32359665e81  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/anims/tutorial/learn.json
+a01e8d5cb966cd24582b7fd9779c049225f6f03bd5e89b79deea5fb1f87c8d8a  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/anims/tutorial/installing-software.json
+71ab57af5d78ad10149303ec42dfca1a3f7e0f2a7c36e0ba08986fa2fc24c65d  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/anims/tutorial/register-hardware.json
+1f65ba1c4c1b88d83774ddde6a44c13fbf5873ca9c5b0d0629d0853e546e8dde  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/anims/tutorial/account-and-support.json
+cb4224baca9f094794513347f4e753dc5c2d0019b891d162aabc9a0e78b828eb  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/licenses.json
+47c37fee432c3bd44ee40918d6f7f3592db7e2c5795f75d2ed7479b037237ae9  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/license.txt
+5f46da9d945c323d9b6d831697ca9abb513577882a295a79e48949b89fa7305e  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/install-roli-blocks-bundle.sh
+8cbc61b4af13ffb2b7b69e81dc5fa71116910ad08857516592990c6d4933704a  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/install.sh
+6a2506d48d051f19c4cae5f8249cc8e5d9bc5f8adc653b3d5bd8627575e56c6e  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/launch-garageband-template.sh
+01c003634934d5e0d321974d870168c85c2096b07a6a96b09e249633dcfb770d  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/templates/Pop.band.zip
+bed441bb23904176e28babd2bd1d3d4b4daadb5de2c4aacfdcb48710238eb060  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/templates/Build-Up-Your-Song.band.zip
+f5b58d6c330d67377a3b460288bc870a1ed5f0a93a21b7da24aa1d872f7e59a2  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/templates/LP-Giobbi.band.zip
+1ef913ceb79a7fa48c7f629481836848427c6ad247b5b61978fbaa68508c2436  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/templates/World.band.zip
+c1df3ce86f3d09fac682a88e4ef5c8d1386cc90ed27c3d50da5c0d861eb38fb5  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/templates/Electronic.band.zip
+b2f080a18b22eb40b845bdf37e6f7c98b299bf290a9937f11e8871548118e223  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/templates/Parisi.band.zip
+48c5d808cd60d54aa51863f38be252a41c7d01055650d28cc7cf54d8d41c172c  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/templates/Hip-Hop.band.zip
+a9b9587d1720f4696eeb23c503ec10c3f6f60d37b04ea6592dcc7d265b89ce9f  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/templates/Tidal-Wave.band.zip
+073df78c285930255c5941b7bdf4622796b2010da654120168adf6182b331ca6  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/templates/Learn-Your-Controls.band.zip
+f1bc915210c3c8e8f6af847982a5f6007e45f16029be5829bbf6efe1eddf46d1  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/templates/SongMaker.band.zip
+b03f223201239be910d6c40e2f266393eaac0aedd829efb413a04ff4b970bb17  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/templates/Design-Your-Sound.band.zip
+ff0e2ff5f6bfda16b9b990e847be5ec6c07e2bc68c086730e6f93129855ed919  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/templates/The-Wildcardz.band.zip
+d11e6096a9b7353afed72c821631bfa60e4800ea057b496c351e2cad40515255  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/templates/Create-Your-First-Beat.band.zip
+396fa336b5fc42830f2e055425ea9198189b0cf902b9b5fe195a15d752d819b4  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/ROLI BLOCKS.bundle/Contents/_CodeSignature/CodeResources
+20d2792e59027c00324a2a71fd92d983d39c63e0a05842a91be8e75bd093fe10  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/ROLI BLOCKS.bundle/Contents/MacOS/ROLI BLOCKS
+c87f0f771722f42cd563343985ed1748411562f7bfa898f232923ce7a80238bb  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/ROLI BLOCKS.bundle/Contents/Resources/ROLI BLOCKS.png
+be529eb4c29e919feab6121a48359f69977ebf6166bbbe86a1f98c841cfb7731  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/extra/garageband/ROLI BLOCKS.bundle/Contents/Info.plist
+a6600cecfadef6f4b7b1c25867a2e64f59d5a78f22a0b16c9c9b7a3f9edae96c  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/darwin/bin/prebuilds/darwin-x64/node.napi.node
+dd32cbbaab7292b407756a550a3ee75cd8fb781194759c3b3b2183ffb2b4ac05  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/darwin/bin/installer
+53d7cf95db8d6135814000e1c18d3ab9545ee9d3812d963c2b9e869fe1f1bb85  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/darwin/bin/copy-folder-into-folder
+d09e527fe99a2ecfc066bb2e014638c707e3f534d1b2ea68500d7b4f01fa3aa0  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/darwin/bin/decode.gz
+e0b053cd88eba6e247e70b5c633dce671e45234c56aaf25f758e0e07de4a32d4  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/darwin/bin/rpkg.gz
+2f792520d296fd59f9a96cb9772d9efe4d30579377816db9880b0d0a122f633a  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/darwin/bin/elevate
+c516f6951f7d41834bdb3ceb140ec164ba187a230e6a2fd1153c18f6cab93d2b  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/darwin/env/app-garageband-edition.env
+6acca55a1cd2f9d61d978801ecce891fd466562df38e1163a400f23f04019f7d  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/darwin/env/app-general-edition.env
+7d8fd393c216d97543d26d5f28906f5ee031cf313e02a6caaf95092ed937257d  archive/apps/ROLI Connect.app/Contents/Resources/app/resources/darwin/rpkg/ROLI Hardware Driver.rpkg
+6a73a8985f48799b8bb75aece59792f18b209d6a38360b90e96e11964f0d3e4c  archive/apps/ROLI Connect.app/Contents/Resources/app.asar
+061cdd31ccc6268173e10c48e509980945f33c717412cfd2da92b291813fdbcd  archive/apps/ROLI Connect.app/Contents/Resources/app-update.yml
+6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b  archive/apps/ROLI Connect.app/Contents/Frameworks/ROLI Connect Helper (Plugin).app/Contents/_CodeSignature/CodeResources
+1544c5f41513b0f7aa06cd095b9acc9d49acd83f8d3f34c8b3cb7de5f9414a94  archive/apps/ROLI Connect.app/Contents/Frameworks/ROLI Connect Helper (Plugin).app/Contents/MacOS/ROLI Connect Helper (Plugin)
+74bc78b4c2d5be2cb4702acfb70bec1e3d6c29ec54ab0dd9c54dcef6fcfd0328  archive/apps/ROLI Connect.app/Contents/Frameworks/ROLI Connect Helper (Plugin).app/Contents/Info.plist
+82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0  archive/apps/ROLI Connect.app/Contents/Frameworks/ROLI Connect Helper (Plugin).app/Contents/PkgInfo
+ff2bee11a3a7c9b917d2b3086501f1eb1b64f643c23d6f4b3f8a216a337f467a  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/_CodeSignature/CodeResources
+508b63900ecc5b0452887c57a6bf22f79de1679c46ec34c0db8334dd7327ab42  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework
+f39645863d29514867e5b6e043a9db9bc6478008be37755008ca068d6a7b7e64  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/de.lproj/locale.pak
+7fdbbca035876ae1399e69287901158553a3268479042ce0826d323e7aa991c0  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ur.lproj/locale.pak
+ae997b710257f2e31dea7a901c8168fae7d0e3d386af1e421f625cafe0c877c2  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/he.lproj/locale.pak
+e8e51f7f2a3d845fdb9d2e8af9f73d40eed0b9631c16bd80e054c65e7fbf9e85  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ar.lproj/locale.pak
+5a00bf9e957620a00afaf548ca08835fa5668861ec27bfb8fcffb8cae8b2e2b9  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/el.lproj/locale.pak
+308a4b160c6824efe2ff8493a6a68807380b3b43eb95d8dc93256b0b0b2e0b5a  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ja.lproj/locale.pak
+76d0a2df614dbe5ece53d4a12a15e6cd50257f3cf2c6684547e0063647e8fc43  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/fa.lproj/locale.pak
+580891606f3579fdfad97cc151c85945f6bf6784051491ce0fcceddc98186b8b  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/mr.lproj/locale.pak
+e43f4da2e806b8f9473f1a216e1df9470447c8b28e79f11b741c1fbf3d930f8c  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/en.lproj/locale.pak
+125434131aa7ed7ee9436e2bd86c259c29b22a5e120eba27a809529436e9fe84  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/chrome_200_percent.pak
+14b9f4559b2b86589b3395abe90ef875fe78fb5f3f4817247867ea1eecdffdde  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/uk.lproj/locale.pak
+e6afdb7929d338a9841241b63914e790cb19180fab6fd975f6984fa982f07dda  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/es_419.lproj/locale.pak
+efe77b5a229fe8cbc0f5f7b354ceb503be1fe5cce6751419fa16511d85572236  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/gu.lproj/locale.pak
+0c5999a859c00498b2b995a9c0717494562725f9730a5291cc45a6bb9adc4e6f  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/zh_CN.lproj/locale.pak
+f85f3ef4309e3e8e0bfecf040627d2517af1f4cd7eaaefafecd4238d8c054f9c  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/kn.lproj/locale.pak
+83c5ffd9b304497f3da6457fca13e87592e2183724c1718df12b6ec21670cf2f  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/nb.lproj/locale.pak
+546487f8577864583775c39e740be23c3b8df25c209a0cb595c44b9e798211bd  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/chrome_100_percent.pak
+197a60994775edd2cbada8e7809054d70741a0801ca989b88ee98b109267cb3c  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/am.lproj/locale.pak
+98e8251b132ea7f7e0de7fa99f5cd52dc166a3619c9eba485eb838e74f694f61  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/es.lproj/locale.pak
+4c598951a7666127466a6190ae56b46d0eb8568be3a48d30ae309baa74d4e577  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/sw.lproj/locale.pak
+7665ceb40d2a42660b811c6af65d673a3bda02b36941890a9e3c68b56b8c3173  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/sl.lproj/locale.pak
+7942eca62179a1841869cc4faaffdc0d4b73b40cf1fbc0075495f1373f181f54  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/pt_BR.lproj/locale.pak
+81558ded6082e036226bf731e1057ce5213acb4159e3891fd8a4820058f1bf03  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/da.lproj/locale.pak
+73fd2fce0a652ad09839152eb43063987b01f8cbf7f09d3d7124ab7d8e50f277  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/et.lproj/locale.pak
+3caa24eca97824732029c981762dd9abb2e29698d1849ee97b7a831478f1c4ff  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/it.lproj/locale.pak
+5c2b15d8a1a2eec6f69adc5a8061fc470878aee788ec1fe66aa594d32b0e0fa3  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/bg.lproj/locale.pak
+39fc284e01164477924a5f9b50eb6afb7d6374fa3fb54d2e09e8c03ca7a8dde1  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/sk.lproj/locale.pak
+725c9468e861e49a5a4b8e752ce94ff7ce1ed38179da4de700192214f9b0b659  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/pt_PT.lproj/locale.pak
+00f755664926fda5fda14b87af41097f6ea4b20154f90be65d73717580db26ee  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/icudtl.dat
+4ce1678497ce8f9993465089e64a3dea5a9acd5d35057ff39f61242b84f9fd3e  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/sr.lproj/locale.pak
+e8e0c86a3b11a9008e95881504f3fbdca922ba4b4ff4c24be50347dd72481bd3  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ms.lproj/locale.pak
+7069293897371b148df7de108dcd86719a74053f573fc1fa5bc8c5fbc0cfd02f  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ta.lproj/locale.pak
+aa7b8e750447877e202d2d7087c3867bc8a43fada696eb3a7ace6a0c796807b0  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ml.lproj/locale.pak
+9f09aa75bf86e826f55d23ab5ae223b4da8be640c0c1a74d53ad094a19501719  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/sv.lproj/locale.pak
+16f97e9eaa4c3ee925840feb5a636d56a6cce3b08f1cb641674066949ab8fd87  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/te.lproj/locale.pak
+b93de4b9e38ad4cefd594c07124777e8f13a204600ce5ad0839063130d8bfbfe  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/cs.lproj/locale.pak
+fd355dd97aa1d5f61cbf50ec9e82275d103637c2df96822ffd6bb5addaedcd02  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ko.lproj/locale.pak
+a6a8e38a6851bf0227d3871951a9c863c693714f7c386b27afc65d9b1da391c6  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/fil.lproj/locale.pak
+28da529ac6e42cb5bd8cb7733c4ff86df081f461fc60e03bfde11212b4e455aa  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/MainMenu.nib/keyedobjects-101300.nib
+6472633e33918e207b3b00b0836e51f92ee1bb10cc70c56153d76dada1458b33  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/MainMenu.nib/keyedobjects.nib
+c868857753364e158038212f774b78b53edb67744698c1390ebb4505636e4075  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/hu.lproj/locale.pak
+46efb3ad23d808fc157a65ffaf7e017b21a700ef322fdfdca06be2bf0542f98f  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/tr.lproj/locale.pak
+b3835453e0d8ab55f87da7e16f922de8948bf56b0739dc355debcf1d8e2e3610  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/pl.lproj/locale.pak
+bbb7217888ef04a312e8e1a1d34d0ac3b710d77d86e0c8fc9fcd71ce4ed678b8  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/zh_TW.lproj/locale.pak
+84216b23d2f13f958e6941f6320ca610066fe7deee074c6b8efc1de3e1b896ca  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/en_GB.lproj/locale.pak
+ae7d0a2acd2972378a7b74b830dfd3c56937e8c710e1884c79a372802c801939  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/resources.pak
+2f7008b6580c8833c9435f28ce3e19ec112bb7fe97fadfe1f4ba23b82112895f  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/vi.lproj/locale.pak
+4c98b19af57f93a5b6a37ad7fe2c83b1a5138870828c7b3e12a44e26145cbffd  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/lv.lproj/locale.pak
+af28edefecaa47cb390a07b19b94741c18a3837d0a44309923ad1b7049499d87  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/lt.lproj/locale.pak
+2dad96600dc78a147a86a275c351e8f88d8f43d23c3b9e549e3dd01b66556957  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ru.lproj/locale.pak
+555d6e6e394e2d819ee3eab26f5f6c0dc4de73d48d3a5245810258a6a735782c  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/v8_context_snapshot.x86_64.bin
+10fc4489e3a92ac66cb5a7f9d4215f82b554b76cc05403c2eb5d434622a8c3bf  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/af.lproj/locale.pak
+ca5d08100693087b81d53a5b6ad8114983e46e81ea7499e87ecdbc1ab726660b  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/fr.lproj/locale.pak
+5811551092d4d5405f5fec38405f862b319476bf3bc256ffb9d3c4ff39b4857c  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/fi.lproj/locale.pak
+cc54cacc6b9a49258ef72846579b06fbddd590d1519d861bdee7ec14439a479e  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/id.lproj/locale.pak
+96be9dc5178563398626e5dbbae020f1280ea0f356124f6c6100c8669cae344d  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/nl.lproj/locale.pak
+8fc157900431e84c153146b09860e65d7e85952b5f00daa368752c04ce7edaa2  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/th.lproj/locale.pak
+ef793a5e0a84ac8bc714a110846dfa189222227e8530e614bdf95a60119d83b2  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/bn.lproj/locale.pak
+de45f347b89c1013cf2dd7b4534f8a91dc27b2aaa0a54931273785026b863a8f  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ro.lproj/locale.pak
+80fa3e229f70c602dec3f57ee3e441be67b5c8771d2f4af7d815d04b2c95f547  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/Info.plist
+dab98b9ee98357fba08cf436f4b04f7cf6dc6c7f86807dea9e1fe402901f3dc3  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/hr.lproj/locale.pak
+78a5d30078d1b81c0c0efe2769bb10409fa7e42467d16c6b558dd92ee15ab8f9  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/hi.lproj/locale.pak
+3fb71801f45c2d75d893a80b5b1976bef826966b57a6d9b2cdc4383b1737eed1  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ca.lproj/locale.pak
+723b7c6bf93e82054844403d2a855207c7f613665d9354c4b171d137ab0aa362  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libEGL.dylib
+d717d915e31e7c27948b80b36ab34e2d897888114c5c7d0af835f93eb53e58f5  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/vk_swiftshader_icd.json
+b70dfd67df67d0396d36c8522ebca3d6e9b0ea311b347ba8438a2a3ad66690d5  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libvk_swiftshader.dylib
+bb2ad0f7734d07893c047575e115d4ed85a2c232f8156e19b42df8dbee7266b1  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libGLESv2.dylib
+a6c379d9cce478a761cb78c19860a1201aee74d05f5669d59f87b73670ae60a5  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libffmpeg.dylib
+b53353d46fe10e03ef8e2dcbf533a9b6bb6bce2b27ec5b6cdc75a9251e9a63c6  archive/apps/ROLI Connect.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler
+4fc6a85cdf253d17df08fe4dc6e3b256c44d4ddce048891149a641995be7685e  archive/apps/ROLI Connect.app/Contents/Frameworks/ReactiveObjC.framework/Versions/A/_CodeSignature/CodeResources
+48bd81e99f29291969a242e74c6e6da9b7635c7e84aa9cd4076bcacf621b9f96  archive/apps/ROLI Connect.app/Contents/Frameworks/ReactiveObjC.framework/Versions/A/Resources/Info.plist
+3ba4e868aa26d691797aa7086a5af3c4d9dfc550c8b67ea4d84158a329bd4ab0  archive/apps/ROLI Connect.app/Contents/Frameworks/ReactiveObjC.framework/Versions/A/ReactiveObjC
+87846d43e3db92a5d2d20dab9486a40782b31d0da71c1075f31a44185e5f3120  archive/apps/ROLI Connect.app/Contents/Frameworks/Squirrel.framework/Versions/A/_CodeSignature/CodeResources
+12c6d41549a36fee5e062d899018eebd1b51441b32d50c640fe4558f4af2df9d  archive/apps/ROLI Connect.app/Contents/Frameworks/Squirrel.framework/Versions/A/Resources/ShipIt
+f0f9de149bd756c9a28f2d689c89aa88171ba62856d6ffe1774d8c9408586af6  archive/apps/ROLI Connect.app/Contents/Frameworks/Squirrel.framework/Versions/A/Resources/Info.plist
+1d41883d26a93b7810349664f59474d03e60ef71dd87fa86549a76efe85b4116  archive/apps/ROLI Connect.app/Contents/Frameworks/Squirrel.framework/Versions/A/Squirrel
+003edb78c218a3676353350c6062c7c880e3ff0615bc84bdddca3fae8961e6df  archive/apps/ROLI Connect.app/Contents/Frameworks/Mantle.framework/Versions/A/_CodeSignature/CodeResources
+52db2b65cf3f7280d002bdffcca90be4a2f6e63ba9cb91db57841ca6f2ffafc4  archive/apps/ROLI Connect.app/Contents/Frameworks/Mantle.framework/Versions/A/Mantle
+30dae71cf3503d3b1534e3f8ac5e917caf5ed0c7989d9016e479c7fdccec19de  archive/apps/ROLI Connect.app/Contents/Frameworks/Mantle.framework/Versions/A/Resources/Info.plist
+6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b  archive/apps/ROLI Connect.app/Contents/Frameworks/ROLI Connect Helper.app/Contents/_CodeSignature/CodeResources
+812fbecd8101597ef5535dc6f45fa531278fedef363471b27007434721d35cc3  archive/apps/ROLI Connect.app/Contents/Frameworks/ROLI Connect Helper.app/Contents/MacOS/ROLI Connect Helper
+b0b3ae0e9f38df06425cda0b5fc183bd5e887a15c10d0fc4c10682dd8a5ce937  archive/apps/ROLI Connect.app/Contents/Frameworks/ROLI Connect Helper.app/Contents/Info.plist
+82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0  archive/apps/ROLI Connect.app/Contents/Frameworks/ROLI Connect Helper.app/Contents/PkgInfo
+6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b  archive/apps/ROLI Connect.app/Contents/Frameworks/ROLI Connect Helper (GPU).app/Contents/_CodeSignature/CodeResources
+adae36edaf3395cca7e06caa9e9064c83f259649e1add4e1dab7df4890256ae2  archive/apps/ROLI Connect.app/Contents/Frameworks/ROLI Connect Helper (GPU).app/Contents/MacOS/ROLI Connect Helper (GPU)
+f9e80d814a094f22994a356e28841471419994c4ece33ad267f198163a9ca1d8  archive/apps/ROLI Connect.app/Contents/Frameworks/ROLI Connect Helper (GPU).app/Contents/Info.plist
+82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0  archive/apps/ROLI Connect.app/Contents/Frameworks/ROLI Connect Helper (GPU).app/Contents/PkgInfo
+6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b  archive/apps/ROLI Connect.app/Contents/Frameworks/ROLI Connect Helper (Renderer).app/Contents/_CodeSignature/CodeResources
+2100854d69140a40aafe9f21074443a2f7e150040a67b1993bc43a44e709df6c  archive/apps/ROLI Connect.app/Contents/Frameworks/ROLI Connect Helper (Renderer).app/Contents/MacOS/ROLI Connect Helper (Renderer)
+f7df0127dbf1b7b93bb7958c74ee47c3dd156137a09494980bd7efacb7d47a28  archive/apps/ROLI Connect.app/Contents/Frameworks/ROLI Connect Helper (Renderer).app/Contents/Info.plist
+82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0  archive/apps/ROLI Connect.app/Contents/Frameworks/ROLI Connect Helper (Renderer).app/Contents/PkgInfo
+0c4ffe2d7ec21a72b6c1dfd582bc250133fc1b2eae8a299961404a59c13ff622  archive/apps/ROLI Connect.app/Contents/Info.plist
+82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0  archive/apps/ROLI Connect.app/Contents/PkgInfo
+12a11fc9dc07a7ab535b12e096de2782df651dbbcd816d66762bf2f68e5dd9a6  archive/apps/ROLI Studio Drums.app/Contents/_CodeSignature/CodeResources
+e112bd50cc1ad37b969a2d8a78d2d5010e7fccf6fe2de7ccaf5be3862c588fd3  archive/apps/ROLI Studio Drums.app/Contents/MacOS/ROLI Studio Drums
+a0493f424911622529a19473e575707695ec5f641c91d1ab2d9ee4a53efc3b52  archive/apps/ROLI Studio Drums.app/Contents/Resources/Icon.icns
+718eb4c5a3a5564dd832ae9a36cf649f3ef257ce896dd921693eeb6101bd008a  archive/apps/ROLI Studio Drums.app/Contents/Resources/RecentFilesMenuTemplate.nib
+52afea4ecf4a7750a274635c9d1c1f0e9a8e33f4a7a4ce98e92cc51d1683a97c  archive/apps/ROLI Studio Drums.app/Contents/Info.plist
+82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0  archive/apps/ROLI Studio Drums.app/Contents/PkgInfo
+879605e2a8588b1f7dda3ed90c3ce23bf9d044c998223c42cfc0407b53b12789  archive/apps/ROLI Connect arm64.app/Contents/CodeResources
+5886be70870b9201591f6248b420ceeba562e8b9b1865b7de49dabf0b3431205  archive/apps/ROLI Connect arm64.app/Contents/_CodeSignature/CodeResources
+85a37142cf0f25378acdb077d921b06a94c741450a423d6521fbb100f52f1cb9  archive/apps/ROLI Connect arm64.app/Contents/MacOS/ROLI Connect
+a54cc2f9bf421254831b16e87e7051f0eb371064f2dfa1f9289dda3ece097277  archive/apps/ROLI Connect arm64.app/Contents/Resources/icon.icns
+a99aa8c54bf6f023a8bf5cf46252a1ab4031d99a9ce241bdc554927accba7de2  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/firmware/default/seaboardblock.littlefoot
+230de83b3bce255272aa72fc0950b454d199f0248639373ee0ca330bfd9db1e2  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/firmware/default/loopblock.littlefoot
+d77c010f920e1803fa391125ff96a1a7d9040dc9014cbd56336d422145b2e373  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/firmware/default/padblock.littlefoot
+3a0bd9a2296d826bb53d6b2eb42a9633af0164bbec36e7f23dca7ccb067ced10  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/firmware/garageband/seaboardblock.littlefoot
+cbe716673987f6941118aa09784b9bee9a54aef86aec88d22466ffb4272b28db  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/firmware/garageband/loopblock.littlefoot
+58846bddc9f59ffe2df669c731e4d10a1b054aad194262d69b9e62b14be86155  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/firmware/garageband/padblock.littlefoot
+8ded307fb73b507123c3b4d3ba94f485a0944cd2ff3994cbe98e75812ecf25fc  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/locales/en.json
+ed52d5c9b9bccb56cb27030e867c95c37ba658534bc6fc1ef42cf96059ee855e  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/songmaker-kit/hiphop.png
+2e3206e972e87d08d4a5c2e4a6fe0f6e3d2f54312728df6272a323a25f85087e  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/songmaker-kit/hiphop.jpg
+b9044cf9b898c476f8d9b10117e7d257c68051becf80c62f85b673947d8a78d4  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/songmaker-kit/rock.png
+55718ec99cff820b1376268fa894d24c97fe3609b16aff3dd4ca5a4ea0851225  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/songmaker-kit/rock.jpg
+c056ee3286947065db258b43790dd321cc1dbd60296215b8df34840d77d28426  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/songmaker-kit/house.png
+22266beafe622e56dc95545cbee31a05f08f71cb554ba0bc7a3d0635179de949  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/songmaker-kit/house.jpg
+56462e61fd09a45fae1f119125fcf2449bcfc9d071c032fff3bb1f4bc63faab1  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/songmaker-kit/songmaker-welcome-bg.png
+279447e144dae0927a38f66104bcf36a7b05e10d93a83a546a180229c240d078  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/songmaker-kit/4.png
+746bcf1e0319d6372cde943f499f7f520e56346f70441e0991e03614622dd734  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/songmaker-kit/5.png
+6eb35eedebd4d1f3d5270c291970ca0a0452a466ef5db2d51d914d4968ed3b58  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/songmaker-kit/2.png
+920123917b4225bca50c87a807a980a1f4474e579ba76cea7f1872e92bf17a07  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/songmaker-kit/3.png
+0fb14a36be7f7e013c56ba826d073cb2a463f8613b020186c330c3e8cdd30ac1  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/songmaker-kit/1.png
+40f969efd0c2a8211dfe95dd1b1487b0f4486457953ccd6b98a3584f1826a017  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/products/airwave.png
+1c0d227001413a3592e3ccad7e61e30f8a912a3eea5cc20e10d26e2f2029609e  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/products/lightpad.png
+87961d76ea670850b5ca547f535a934f165003b3daf42b8a7d1c08243f997279  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/products/live-block.png
+175bbf8c50a225c45a23c1e8da728212476752f1799e2454f91d45cab343d667  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/products/ROLI_Piano.png
+9d263ef553bb023e6271683ff290150a90e957e7b193edda5c2d43448c705019  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/products/touch-block.png
+7b917c3323b1d8243fa3ff192964912ff3f50248e233069fc4c11496711f466d  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/products/songmaker-kit.png
+3b8dccc82cc80b389c016ca0b0344b9602fd7d89ccdb6a1a489e1f387cb57b99  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/products/dev-block.png
+64e7b6c6a89ba44ba7ac837626d1f10e4af2dfa88850a805ad58408fb24a5307  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/products/seaboard.png
+be66b6ce0c4c9a95b0ed979ddb2e195ac0ddbaae50f9256ebba7c404f35c4d1f  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/products/loop-block.png
+2ac6d9e58c7b17320bbe3386ca1203735244846b5870a26763afca267bf50732  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/products/lumikeyboard.png
+19adf1fa84f410e0c7835ceed71796285e51cf8b278076b4070cfb4424fd05d9  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/flow-welcome-step/background.png
+38168595d706325216f8f60eb455529b19a024c979aef30929f666bcdfa79b2e  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/lightpad-side.png
+44e14e8c29b809c33f14d9c2e23f38f84db4b82dc53d539776e20c086cd98706  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/roli-logo.png
+ef47d6bd8798240f3cfdbe09671a9420dadc02de559f7358560ee15191cf9d8c  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/learn-products/roli-studio.png
+fa0a9e69bdad44cb2aa9a2244a56e8bb419a31fa14cc245c8c6cea8a8b4ce910  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/learn-products/seaboard-grand.png
+8f24e141fb3d97fabd5d640c8221ba92be23cadf4c408878e6899efa7bc4d303  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/learn-products/seaboard-rise2.png
+8daffc5062a1108bd703e5a45d6ee1b7d12afd20a1e6cfc0bd0c1c2b49aeb05e  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/learn-products/cypher2.png
+e65c675bc59baf3bb804a295a0329dec6105447375b27c527e314966799ea7d6  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/learn-products/lumi-keys-se.png
+a1bfdcf4ab1b812724720afe48ea04b21966b822ece64d91e10d647ce9e9cd18  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/learn-products/sounds.png
+8f4c195ab41e874dee290da949615f8c0bccdf742052ee3622acd922936be587  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/learn-products/equator2.png
+3c1dfa5d7689ab13dce78f6d100a8c6da81138a73ac8e72ce7ed61127923e6d6  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/learn-products/strobe2.png
+c25a0791aa8c419a26e2b73fec0379c911621cf16e4d61d4162c086d428874ea  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/about/roli-logo.png
+d8ef27fe4fbfd7549ff08cb71632bbe8ae59423c1b5932607b676d23506d2a2d  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/about/background.png
+9fa1a7360d17bd52bdb7bb503af9c42502de427a0032d22d122519214d370eb6  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/unauthed-header-bg.png
+c835b686de50252cbaf8be052089e78f741f923d4b0e0cde2ea4d3188e8d9546  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/garageband-logo.png
+241504a32c3bc89c53ddc260e7f3bb48449cbd1b7dec334b0621c20190354ccd  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/common/screen-header-bg.png
+3afab2b5db53f2f13685b3d88baa1762e19c84ea08022da6265d210a1369dcf1  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/common/laptop-header-bg.png
+2a277c26f71542fe58943b6c65261617c5102f8e38b118f21db05d2f7e2b9f53  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/common/laptop-header-bg@3x.png
+d6efc235c83850b4adc750daa74d2632b91a3e28036878a94cf155cc8896dd6b  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/common/laptop-header-bg@2x.png
+83914e30b95da89f4317174a9e6a3bde3a1c6cfc7f9c669eaa5c11f7b908cccf  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/artists/midi-matilda.jpg
+2d8665cf42b55b3fd038c92068ab969fae581f01861f6c824633ce75c0decdd9  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/artists/parisi.jpg
+d52dfdffec9c3c2b9054ed2f6c5e4ee96707a8ed085a5404254e4c22122c3a1a  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/artists/lp-giobbi.jpg
+bb9d8b5dbea3f715d84909061fd5650c1548880a7b9580088ba017ae6cee74ef  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/artists/wildcardz.jpg
+e1c922c786f0778ccbc0b112bb8fc0ec78dc87a1b7aaaeddf8648343cb6c25c6  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/usb-c-cable.png
+4c06834def282419f78609670c1121c6b35b93f0a266f7314e5c7cc1322dc7c9  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/flow-connect-hardware/product-rise-25.png
+b86bd1993dcf3521abc526cb0a256473142b25056fad910e92b981facc0f06c5  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/flow-connect-hardware/product-songmaker-kit.png
+42a46e0c7f1564a518c6f4234a7da652f4c094a69e780f7332f7e7a80ff4e18d  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/flow-connect-hardware/vertical-usbc.png
+e41cf93c58b9c279ab7f09c1e1535807d3bdec18f7131fc90c790fdf99f40dd7  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/images/garageband-welcome-bg.png
+82e8ede7f61d8d9cb2a9e5806ccd47842e1a870b31cfce1134e1e4578680b57d  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/anims/tutorial/register-software.json
+fe3b9849d6b8eb7fc9d31573aefb485a95c73ff8c98952d2f2ca31484ec68b1b  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/anims/tutorial/what-is-dashboard.json
+93e27b012b6d0555eefcff8b3a3680df5a981bdb6a0887334bd8d32359665e81  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/anims/tutorial/learn.json
+a01e8d5cb966cd24582b7fd9779c049225f6f03bd5e89b79deea5fb1f87c8d8a  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/anims/tutorial/installing-software.json
+71ab57af5d78ad10149303ec42dfca1a3f7e0f2a7c36e0ba08986fa2fc24c65d  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/anims/tutorial/register-hardware.json
+1f65ba1c4c1b88d83774ddde6a44c13fbf5873ca9c5b0d0629d0853e546e8dde  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/anims/tutorial/account-and-support.json
+cb4224baca9f094794513347f4e753dc5c2d0019b891d162aabc9a0e78b828eb  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/licenses.json
+47c37fee432c3bd44ee40918d6f7f3592db7e2c5795f75d2ed7479b037237ae9  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/license.txt
+5f46da9d945c323d9b6d831697ca9abb513577882a295a79e48949b89fa7305e  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/install-roli-blocks-bundle.sh
+8cbc61b4af13ffb2b7b69e81dc5fa71116910ad08857516592990c6d4933704a  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/install.sh
+6a2506d48d051f19c4cae5f8249cc8e5d9bc5f8adc653b3d5bd8627575e56c6e  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/launch-garageband-template.sh
+01c003634934d5e0d321974d870168c85c2096b07a6a96b09e249633dcfb770d  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/templates/Pop.band.zip
+bed441bb23904176e28babd2bd1d3d4b4daadb5de2c4aacfdcb48710238eb060  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/templates/Build-Up-Your-Song.band.zip
+f5b58d6c330d67377a3b460288bc870a1ed5f0a93a21b7da24aa1d872f7e59a2  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/templates/LP-Giobbi.band.zip
+1ef913ceb79a7fa48c7f629481836848427c6ad247b5b61978fbaa68508c2436  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/templates/World.band.zip
+c1df3ce86f3d09fac682a88e4ef5c8d1386cc90ed27c3d50da5c0d861eb38fb5  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/templates/Electronic.band.zip
+b2f080a18b22eb40b845bdf37e6f7c98b299bf290a9937f11e8871548118e223  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/templates/Parisi.band.zip
+48c5d808cd60d54aa51863f38be252a41c7d01055650d28cc7cf54d8d41c172c  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/templates/Hip-Hop.band.zip
+a9b9587d1720f4696eeb23c503ec10c3f6f60d37b04ea6592dcc7d265b89ce9f  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/templates/Tidal-Wave.band.zip
+073df78c285930255c5941b7bdf4622796b2010da654120168adf6182b331ca6  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/templates/Learn-Your-Controls.band.zip
+f1bc915210c3c8e8f6af847982a5f6007e45f16029be5829bbf6efe1eddf46d1  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/templates/SongMaker.band.zip
+b03f223201239be910d6c40e2f266393eaac0aedd829efb413a04ff4b970bb17  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/templates/Design-Your-Sound.band.zip
+ff0e2ff5f6bfda16b9b990e847be5ec6c07e2bc68c086730e6f93129855ed919  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/templates/The-Wildcardz.band.zip
+d11e6096a9b7353afed72c821631bfa60e4800ea057b496c351e2cad40515255  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/templates/Create-Your-First-Beat.band.zip
+396fa336b5fc42830f2e055425ea9198189b0cf902b9b5fe195a15d752d819b4  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/ROLI BLOCKS.bundle/Contents/_CodeSignature/CodeResources
+20d2792e59027c00324a2a71fd92d983d39c63e0a05842a91be8e75bd093fe10  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/ROLI BLOCKS.bundle/Contents/MacOS/ROLI BLOCKS
+c87f0f771722f42cd563343985ed1748411562f7bfa898f232923ce7a80238bb  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/ROLI BLOCKS.bundle/Contents/Resources/ROLI BLOCKS.png
+be529eb4c29e919feab6121a48359f69977ebf6166bbbe86a1f98c841cfb7731  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/extra/garageband/ROLI BLOCKS.bundle/Contents/Info.plist
+e0b053cd88eba6e247e70b5c633dce671e45234c56aaf25f758e0e07de4a32d4  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/darwin/bin/rpkg.gz.intel
+0acbb0a98606c6228e3543fedabbac23c975ab7b7ea939ac3e92e5e2f554ff1a  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/darwin/bin/rclient/modules.js
+da7174ff0f886aa50271c82fae4996b4b2f5c604407a95e064e40fbd8e5a2a7b  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/darwin/bin/rclient/rclient.js
+a6600cecfadef6f4b7b1c25867a2e64f59d5a78f22a0b16c9c9b7a3f9edae96c  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/darwin/bin/prebuilds/darwin-x64/node.napi.node
+a6600cecfadef6f4b7b1c25867a2e64f59d5a78f22a0b16c9c9b7a3f9edae96c  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/darwin/bin/prebuilds/darwin-arm64/node.napi.node
+dd32cbbaab7292b407756a550a3ee75cd8fb781194759c3b3b2183ffb2b4ac05  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/darwin/bin/installer
+53d7cf95db8d6135814000e1c18d3ab9545ee9d3812d963c2b9e869fe1f1bb85  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/darwin/bin/copy-folder-into-folder
+d09e527fe99a2ecfc066bb2e014638c707e3f534d1b2ea68500d7b4f01fa3aa0  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/darwin/bin/decode.gz
+afc7f45d71aec2bba02d80d5c7d1417807dc3d0201ab2d168c70e208ab85b2e2  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/darwin/bin/rpkg.gz
+2f792520d296fd59f9a96cb9772d9efe4d30579377816db9880b0d0a122f633a  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/darwin/bin/elevate
+c516f6951f7d41834bdb3ceb140ec164ba187a230e6a2fd1153c18f6cab93d2b  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/darwin/env/app-garageband-edition.env
+6acca55a1cd2f9d61d978801ecce891fd466562df38e1163a400f23f04019f7d  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/darwin/env/app-general-edition.env
+7d8fd393c216d97543d26d5f28906f5ee031cf313e02a6caaf95092ed937257d  archive/apps/ROLI Connect arm64.app/Contents/Resources/app/resources/darwin/rpkg/ROLI Hardware Driver.rpkg
+6a73a8985f48799b8bb75aece59792f18b209d6a38360b90e96e11964f0d3e4c  archive/apps/ROLI Connect arm64.app/Contents/Resources/app.asar
+061cdd31ccc6268173e10c48e509980945f33c717412cfd2da92b291813fdbcd  archive/apps/ROLI Connect arm64.app/Contents/Resources/app-update.yml
+6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ROLI Connect Helper (Plugin).app/Contents/_CodeSignature/CodeResources
+26350f24c521a59925821328d008cd8d3221f349a4bc1d5e0e7cc8ee4916827f  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ROLI Connect Helper (Plugin).app/Contents/MacOS/ROLI Connect Helper (Plugin)
+74bc78b4c2d5be2cb4702acfb70bec1e3d6c29ec54ab0dd9c54dcef6fcfd0328  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ROLI Connect Helper (Plugin).app/Contents/Info.plist
+82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ROLI Connect Helper (Plugin).app/Contents/PkgInfo
+21f14075984456644278d3016881adc382c4ebf159d3b12be0d056aefc57de7c  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/_CodeSignature/CodeResources
+85ba286c69756bf578fe67055d0b37e23e78e4cadf40c6e93dee5a2d2bed954a  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework
+f39645863d29514867e5b6e043a9db9bc6478008be37755008ca068d6a7b7e64  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/de.lproj/locale.pak
+7fdbbca035876ae1399e69287901158553a3268479042ce0826d323e7aa991c0  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ur.lproj/locale.pak
+ae997b710257f2e31dea7a901c8168fae7d0e3d386af1e421f625cafe0c877c2  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/he.lproj/locale.pak
+e8e51f7f2a3d845fdb9d2e8af9f73d40eed0b9631c16bd80e054c65e7fbf9e85  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ar.lproj/locale.pak
+5a00bf9e957620a00afaf548ca08835fa5668861ec27bfb8fcffb8cae8b2e2b9  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/el.lproj/locale.pak
+308a4b160c6824efe2ff8493a6a68807380b3b43eb95d8dc93256b0b0b2e0b5a  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ja.lproj/locale.pak
+76d0a2df614dbe5ece53d4a12a15e6cd50257f3cf2c6684547e0063647e8fc43  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/fa.lproj/locale.pak
+580891606f3579fdfad97cc151c85945f6bf6784051491ce0fcceddc98186b8b  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/mr.lproj/locale.pak
+e43f4da2e806b8f9473f1a216e1df9470447c8b28e79f11b741c1fbf3d930f8c  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/en.lproj/locale.pak
+125434131aa7ed7ee9436e2bd86c259c29b22a5e120eba27a809529436e9fe84  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/chrome_200_percent.pak
+14b9f4559b2b86589b3395abe90ef875fe78fb5f3f4817247867ea1eecdffdde  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/uk.lproj/locale.pak
+e6afdb7929d338a9841241b63914e790cb19180fab6fd975f6984fa982f07dda  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/es_419.lproj/locale.pak
+efe77b5a229fe8cbc0f5f7b354ceb503be1fe5cce6751419fa16511d85572236  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/gu.lproj/locale.pak
+0c5999a859c00498b2b995a9c0717494562725f9730a5291cc45a6bb9adc4e6f  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/zh_CN.lproj/locale.pak
+f85f3ef4309e3e8e0bfecf040627d2517af1f4cd7eaaefafecd4238d8c054f9c  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/kn.lproj/locale.pak
+83c5ffd9b304497f3da6457fca13e87592e2183724c1718df12b6ec21670cf2f  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/nb.lproj/locale.pak
+546487f8577864583775c39e740be23c3b8df25c209a0cb595c44b9e798211bd  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/chrome_100_percent.pak
+197a60994775edd2cbada8e7809054d70741a0801ca989b88ee98b109267cb3c  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/am.lproj/locale.pak
+98e8251b132ea7f7e0de7fa99f5cd52dc166a3619c9eba485eb838e74f694f61  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/es.lproj/locale.pak
+4c598951a7666127466a6190ae56b46d0eb8568be3a48d30ae309baa74d4e577  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/sw.lproj/locale.pak
+7665ceb40d2a42660b811c6af65d673a3bda02b36941890a9e3c68b56b8c3173  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/sl.lproj/locale.pak
+7942eca62179a1841869cc4faaffdc0d4b73b40cf1fbc0075495f1373f181f54  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/pt_BR.lproj/locale.pak
+81558ded6082e036226bf731e1057ce5213acb4159e3891fd8a4820058f1bf03  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/da.lproj/locale.pak
+73fd2fce0a652ad09839152eb43063987b01f8cbf7f09d3d7124ab7d8e50f277  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/et.lproj/locale.pak
+3caa24eca97824732029c981762dd9abb2e29698d1849ee97b7a831478f1c4ff  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/it.lproj/locale.pak
+5c2b15d8a1a2eec6f69adc5a8061fc470878aee788ec1fe66aa594d32b0e0fa3  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/bg.lproj/locale.pak
+39fc284e01164477924a5f9b50eb6afb7d6374fa3fb54d2e09e8c03ca7a8dde1  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/sk.lproj/locale.pak
+725c9468e861e49a5a4b8e752ce94ff7ce1ed38179da4de700192214f9b0b659  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/pt_PT.lproj/locale.pak
+00f755664926fda5fda14b87af41097f6ea4b20154f90be65d73717580db26ee  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/icudtl.dat
+4ce1678497ce8f9993465089e64a3dea5a9acd5d35057ff39f61242b84f9fd3e  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/sr.lproj/locale.pak
+e8e0c86a3b11a9008e95881504f3fbdca922ba4b4ff4c24be50347dd72481bd3  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ms.lproj/locale.pak
+7069293897371b148df7de108dcd86719a74053f573fc1fa5bc8c5fbc0cfd02f  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ta.lproj/locale.pak
+aa7b8e750447877e202d2d7087c3867bc8a43fada696eb3a7ace6a0c796807b0  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ml.lproj/locale.pak
+9f09aa75bf86e826f55d23ab5ae223b4da8be640c0c1a74d53ad094a19501719  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/sv.lproj/locale.pak
+16f97e9eaa4c3ee925840feb5a636d56a6cce3b08f1cb641674066949ab8fd87  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/te.lproj/locale.pak
+b93de4b9e38ad4cefd594c07124777e8f13a204600ce5ad0839063130d8bfbfe  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/cs.lproj/locale.pak
+fd355dd97aa1d5f61cbf50ec9e82275d103637c2df96822ffd6bb5addaedcd02  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ko.lproj/locale.pak
+a6a8e38a6851bf0227d3871951a9c863c693714f7c386b27afc65d9b1da391c6  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/fil.lproj/locale.pak
+28da529ac6e42cb5bd8cb7733c4ff86df081f461fc60e03bfde11212b4e455aa  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/MainMenu.nib/keyedobjects-101300.nib
+6472633e33918e207b3b00b0836e51f92ee1bb10cc70c56153d76dada1458b33  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/MainMenu.nib/keyedobjects.nib
+c868857753364e158038212f774b78b53edb67744698c1390ebb4505636e4075  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/hu.lproj/locale.pak
+a46900320de3ea7fd99a2f86493cf9cd297bca46dfc83d819607ce04ee93b1bc  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/v8_context_snapshot.arm64.bin
+46efb3ad23d808fc157a65ffaf7e017b21a700ef322fdfdca06be2bf0542f98f  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/tr.lproj/locale.pak
+b3835453e0d8ab55f87da7e16f922de8948bf56b0739dc355debcf1d8e2e3610  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/pl.lproj/locale.pak
+bbb7217888ef04a312e8e1a1d34d0ac3b710d77d86e0c8fc9fcd71ce4ed678b8  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/zh_TW.lproj/locale.pak
+84216b23d2f13f958e6941f6320ca610066fe7deee074c6b8efc1de3e1b896ca  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/en_GB.lproj/locale.pak
+ae7d0a2acd2972378a7b74b830dfd3c56937e8c710e1884c79a372802c801939  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/resources.pak
+2f7008b6580c8833c9435f28ce3e19ec112bb7fe97fadfe1f4ba23b82112895f  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/vi.lproj/locale.pak
+4c98b19af57f93a5b6a37ad7fe2c83b1a5138870828c7b3e12a44e26145cbffd  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/lv.lproj/locale.pak
+af28edefecaa47cb390a07b19b94741c18a3837d0a44309923ad1b7049499d87  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/lt.lproj/locale.pak
+2dad96600dc78a147a86a275c351e8f88d8f43d23c3b9e549e3dd01b66556957  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ru.lproj/locale.pak
+10fc4489e3a92ac66cb5a7f9d4215f82b554b76cc05403c2eb5d434622a8c3bf  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/af.lproj/locale.pak
+ca5d08100693087b81d53a5b6ad8114983e46e81ea7499e87ecdbc1ab726660b  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/fr.lproj/locale.pak
+5811551092d4d5405f5fec38405f862b319476bf3bc256ffb9d3c4ff39b4857c  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/fi.lproj/locale.pak
+cc54cacc6b9a49258ef72846579b06fbddd590d1519d861bdee7ec14439a479e  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/id.lproj/locale.pak
+96be9dc5178563398626e5dbbae020f1280ea0f356124f6c6100c8669cae344d  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/nl.lproj/locale.pak
+8fc157900431e84c153146b09860e65d7e85952b5f00daa368752c04ce7edaa2  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/th.lproj/locale.pak
+ef793a5e0a84ac8bc714a110846dfa189222227e8530e614bdf95a60119d83b2  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/bn.lproj/locale.pak
+de45f347b89c1013cf2dd7b4534f8a91dc27b2aaa0a54931273785026b863a8f  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ro.lproj/locale.pak
+80fa3e229f70c602dec3f57ee3e441be67b5c8771d2f4af7d815d04b2c95f547  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/Info.plist
+dab98b9ee98357fba08cf436f4b04f7cf6dc6c7f86807dea9e1fe402901f3dc3  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/hr.lproj/locale.pak
+78a5d30078d1b81c0c0efe2769bb10409fa7e42467d16c6b558dd92ee15ab8f9  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/hi.lproj/locale.pak
+3fb71801f45c2d75d893a80b5b1976bef826966b57a6d9b2cdc4383b1737eed1  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Resources/ca.lproj/locale.pak
+91bfa7b0ad954c5ce899e1dd0e9fdd11d8d28f1cd16abd160969c2a46fe3cbd4  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libEGL.dylib
+d717d915e31e7c27948b80b36ab34e2d897888114c5c7d0af835f93eb53e58f5  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/vk_swiftshader_icd.json
+7fef6072f40cde039edd967418e65d78c28089de2281aafe1fff78657757ded5  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libvk_swiftshader.dylib
+1d9558b0f303fc192ac9e70080d018bc748661d61676f0aaff26a42339a8582d  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libGLESv2.dylib
+b44e3f33a6d6914d0062796b1f80d5f83e45a58e1905ad4f0b025428ef3ff978  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libffmpeg.dylib
+284fe0b20a66e9a18323b502731e78d0ba1a853b990ac534731729e5af19380b  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler
+7cb0ae2393c98fbdea2a27b19edd2b6c27a40f4867f2c076aaf05128c22fd596  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ReactiveObjC.framework/Versions/A/_CodeSignature/CodeResources
+48bd81e99f29291969a242e74c6e6da9b7635c7e84aa9cd4076bcacf621b9f96  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ReactiveObjC.framework/Versions/A/Resources/Info.plist
+2dab78f99ae8605fe5c44e996c322718cdf731664ce1934207b5a785b66897c2  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ReactiveObjC.framework/Versions/A/ReactiveObjC
+0e65cc1c502492896d61d51d435ada3f0af59e4b91cd8fd1638ba3c54ed3e0a2  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Squirrel.framework/Versions/A/_CodeSignature/CodeResources
+cb041a0121b0572d204afe6f7ab5da0f417919355e7742b4bd84c8e375fdd707  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Squirrel.framework/Versions/A/Resources/ShipIt
+f0f9de149bd756c9a28f2d689c89aa88171ba62856d6ffe1774d8c9408586af6  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Squirrel.framework/Versions/A/Resources/Info.plist
+bd314d532948924cd8dc552012ab652168a55a4526240fb767aa1c7e7fb4961f  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Squirrel.framework/Versions/A/Squirrel
+6489e5571f826e0c4fb657bc6c49960048d37efeedf883c622949a094aae8a3a  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Mantle.framework/Versions/A/_CodeSignature/CodeResources
+e7d5f9c57695fa2480e57ae981ce93eb2287d08fd4e2fee9f4319d0d8b6a7a70  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Mantle.framework/Versions/A/Mantle
+30dae71cf3503d3b1534e3f8ac5e917caf5ed0c7989d9016e479c7fdccec19de  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/Mantle.framework/Versions/A/Resources/Info.plist
+6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ROLI Connect Helper.app/Contents/_CodeSignature/CodeResources
+3117903f30fb15531a9958d2c318741cdf77962bfa221b88056c14abc40b20e3  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ROLI Connect Helper.app/Contents/MacOS/ROLI Connect Helper
+b0b3ae0e9f38df06425cda0b5fc183bd5e887a15c10d0fc4c10682dd8a5ce937  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ROLI Connect Helper.app/Contents/Info.plist
+82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ROLI Connect Helper.app/Contents/PkgInfo
+6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ROLI Connect Helper (GPU).app/Contents/_CodeSignature/CodeResources
+9d265e9f6c70985218178132a92bb21b03ca157072b71b790cc3a6b05e6b0d8e  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ROLI Connect Helper (GPU).app/Contents/MacOS/ROLI Connect Helper (GPU)
+f9e80d814a094f22994a356e28841471419994c4ece33ad267f198163a9ca1d8  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ROLI Connect Helper (GPU).app/Contents/Info.plist
+82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ROLI Connect Helper (GPU).app/Contents/PkgInfo
+6686de10a28a2fe11b36cbb86dcbacc827cfc4ea116b4dabf1845e5aee629e9b  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ROLI Connect Helper (Renderer).app/Contents/_CodeSignature/CodeResources
+7641ea0a8a99da5a8cfb97d9b4eee1d80919e7f8b480bca1ca0fc1af70b4af00  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ROLI Connect Helper (Renderer).app/Contents/MacOS/ROLI Connect Helper (Renderer)
+f7df0127dbf1b7b93bb7958c74ee47c3dd156137a09494980bd7efacb7d47a28  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ROLI Connect Helper (Renderer).app/Contents/Info.plist
+82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0  archive/apps/ROLI Connect arm64.app/Contents/Frameworks/ROLI Connect Helper (Renderer).app/Contents/PkgInfo
+0c4ffe2d7ec21a72b6c1dfd582bc250133fc1b2eae8a299961404a59c13ff622  archive/apps/ROLI Connect arm64.app/Contents/Info.plist
+82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0  archive/apps/ROLI Connect arm64.app/Contents/PkgInfo
+8133df5823a8ee388e1aa5d8d8c7b944e370b2f303f074c01d1d22e7dffd6005  archive/apps/ROLI Dashboard.app/Contents/_CodeSignature/CodeResources
+f4c5ef8cdfedd8adab1b85d182a9edd975a80f0e50b4fb532780ac22db0143fb  archive/apps/ROLI Dashboard.app/Contents/MacOS/ROLI Dashboard
+4b0a9c7500d36fa435321351c82ee71178fd42a4acaea40d1b4a9252ca8b8c36  archive/apps/ROLI Dashboard.app/Contents/Resources/Icon.icns
+5584faafb83ff2549f7f675961bdf58af299ed057fef575c97dd124652ca6a19  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Melodics.littlefoot
+d0b5fb55ac18b54bdc92cdfc702fb285712a5fbb45c73c7690414bc57c702797  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/RISE Controller.littlefoot
+046f8a3adb55971005c71c2dd21a3be647803bedd8a556780a63100d421af600  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Drum Block.littlefoot
+47ca63e6873bfc3c9069f67b185d8ef763db811161147c4092d87e4713969402  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/BreakBLOCKS.littlefoot
+f82169368f930546b7448cc5b824ba70793ed2bc7770ade15bfc645595cea712  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Ableton Live Control.littlefoot
+e9b7b845d4462f4f9f737b211867ae65ae453b5d2570930c3ffb02397181b182  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/MusicGen.littlefootModes/A min.mode
+ba8ce8960b8b81cbc05fc1fed325b94e4fd4fa65124a0b4b36d4a7b665cd8b7d  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/MusicGen.littlefootModes/G Maj.mode
+de572daef90b63b49fe1f5d09b13bfe7dbe69931c69a28997fe6940aec24ccc8  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/MusicGen.littlefootModes/F Maj.mode
+2b93eb90e58fa62f67ab0da1c7de5afd17bc7c2d2bbd78c91fb0b7f825d848bc  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/MusicGen.littlefootModes/E min.mode
+b37dc626d99fda3dc7b8093879551b78d6d76867436d4225eed6c04f46526e8a  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/MusicGen.littlefootModes/C Maj.mode
+c02096d8c631c5c0281b1d73f50a6600b4bc9fe3e019cc6e29fbd3c589d6f2d6  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Rise.littlefootModes/Piano.mode
+eca9193f4bd5d525fa4fdde0bbf5d98ae5e49bb38364fcf9bc6a4078f2b4cbd8  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Rise.littlefootModes/MPE.mode
+2ff814a0e402991718ad9036e3563c5a5acd2ad60f587bb23d8debf8db0ae5a5  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Rise.littlefootModes/Multi Channel.mode
+60e05cc8c06c2a4b0415f6a59839b5e18872f82d422db52b440a8a337ca324f3  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Rise.littlefootModes/Single Channel.mode
+5bb7633e1019811fade19d6173dbdbafcf268d3bed59b116dde2422542439fe0  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/AppleControlSurfaceLoop.littlefootModes/GarageBand Control.mode
+2c4161f9d8095ed506b4bda47b743d93f5afde81bcd34aafe87aef5f880a8c0c  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/AppleControlSurfaceLoop.littlefootModes/Logic Control.mode
+e30fcbf6c48dbf5055db57f8f662c894d934201de6312826e221aab017c81cf4  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Loop.littlefootmodes/Factory.mode
+5dc01b36e0e5cad637f5ce9a3e341b946d7bd31fdb3b773c8c8aee853892e88c  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Loop.littlefootmodes/Melodics.mode
+3f5f7ffa9249f231aa53d1ab8564eaa428f30d7323224fb183d4bf48b229e1ba  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Seaboard.littlefootModes/Piano.mode
+c22178b86a7f4d2dd9233bf0a0e89a2cbae6b51fd87540e23c87e17510229469  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Seaboard.littlefootModes/MPE.mode
+ab02339a3aa44f96e38fcf0f3445c04738ec1e4ffba292d334a7cddc332fd04d  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Seaboard.littlefootModes/Multi Channel.mode
+63470112116da21e1724f5529b2bb425449f532803e0f660d500fb44017fec58  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Seaboard.littlefootModes/Single Channel.mode
+9d32cafbd13b23c7f9b6ceec6ad0992685499adbc9daf9a815c9c723eef59160  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/XYZ Pad.littlefoot
+f38807eef40b1abc89147708e2b4a79de17167c83478367075715272dedfab65  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Control Block Default Program.littlefoot
+e30fcbf6c48dbf5055db57f8f662c894d934201de6312826e221aab017c81cf4  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Touch.littlefootModes/Factory.mode
+8919185c970f958695a5376e6f4f94589110ccd9e8cf4840fc1ef0bf187c82b0  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Drum Block.littlefootModes/4x4 Multi Channel Mode.mode
+beb04035ae603ba595ff80fe684bb4b1903f9532933dd04f6e99df0e85802e5f  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Drum Block.littlefootModes/2x2 Multi Channel Mode.mode
+1c0a8635acf1a691d03ac9d075eee1850e165030c82a0aac93396aa5c572ba46  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Drum Block.littlefootModes/3x3 Single Channel Mode.mode
+823928ef3ab18f5328f019b57b95a94a39c0ab5a139f3e23729472ecf86de63f  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Drum Block.littlefootModes/2x2 Single Channel Mode.mode
+a432f064172704f29c40b6e89908fc5dea30e9b39fb1c33f5f5dd1a3ea463161  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Drum Block.littlefootModes/4x4 MPE Mode.mode
+4d101d999239c5f8901a90118344e18c49fe597b3d4cd1b72c5d43935264bbdb  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Drum Block.littlefootModes/3x3 Multi Channel Mode.mode
+cfdb94669bfef118c70d35a229f5c37a3311f840964975a7da3b1dc6f521a15f  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Drum Block.littlefootModes/3x3 MPE Mode.mode
+31f6efbe0c1f59001ee8cbcb626718d5fbe28e0531ad5cda9e70b488c9ddceb9  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Drum Block.littlefootModes/4x4 Single Channel Mode.mode
+7b3a930d1c2c0f73b5e21b0fa31fc65f5d8fc535f81e439f01b91004d23e0f62  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Drum Block.littlefootModes/2x2 MPE Mode.mode
+eab8c9dc2bdc1a615689ad8b637ab8403fdfd743f71702f250fe247ef676d552  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Grand.littlefootModes/Piano.mode
+96e4157b3010dc61f0db7f5e7892c80562630258f92fb5f2d5f7762071a419d9  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Grand.littlefootModes/MPE.mode
+9618687ed40c14423bad9f3ddcaea5f048b58f6d044510e3c826c7e8aa2ea3db  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Grand.littlefootModes/Multi Channel.mode
+6f4c821a57348bc7b7ec70c4f140bed6e3bd85eae25e38db02acbb4b0d333654  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Grand.littlefootModes/Single Channel.mode
+8ce9e329d2d441531131b4a756e97d4190f2953d6bd092e1997f2b8efcb15789  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Mixer Block.littlefoot
+99e25035e915720db1ceb95f20270a58864ab2476f67c54377f637bde50f0bfc  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Logic Control.littlefoot
+6952b687b4c037f28f1fcbdf0f84059896bfcebf561888cc27b5829287ffb397  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/GarageBand Control.littlefoot
+3a0bd9a2296d826bb53d6b2eb42a9633af0164bbec36e7f23dca7ccb067ced10  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Seaboard Block Default Program.littlefoot
+b9f52bc0747256f05e3ffcb79709e03c1addf73ab91b065f6210b4a0afb4c3b9  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/BLOCKSvaders.littlefoot
+e30fcbf6c48dbf5055db57f8f662c894d934201de6312826e221aab017c81cf4  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Live.littlefootModes/Factory.mode
+cbe716673987f6941118aa09784b9bee9a54aef86aec88d22466ffb4272b28db  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/AppleControlSurfaceLoop.littlefoot
+0f5b0d870f7f742de7fdf9572b00855d4884c8de7032f840be277886091bd5bc  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Note Grid.littlefootModes/MPE.mode
+efb8b9dea7658423a306c2885bdc7dc0f6639d9bd4913d994f07f6f7d8f2396f  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Note Grid.littlefootModes/Multi Channel.mode
+676a9de87e11d793db146db6f84c65210020e69246ac27a9ea30cf3d404abed8  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Note Grid.littlefootModes/Single Channel.mode
+81bc2aa66db7df9e45d8c645a16c46856e2175a6d9cff84d478afe121913352b  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/MusicGen.littlefoot
+9685bf43dd573a26963c0a1b134a91ab279d16cc3560b7643e6193ac316cb148  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Control Grid.littlefoot
+4aba2021172d7618a246dd01b989ef294b188434a93340153e987e31c279124e  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Note Grid.littlefoot
+d1b7d8539e845b7ebd2cdf78b37177940a222fab0ea97af9d1440dee6de5c5c8  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFoot/Fader Block.littlefoot
+e4185bf184967dbf25e2abe6021639a5d81278596160f9bdd3a769f583913769  archive/apps/ROLI Dashboard.app/Contents/Resources/appicon_small.png
+e3eda76b5a84198ca75b75a38a3a2b7465bf531710689dcf090d9ce414ad8600  archive/apps/ROLI Dashboard.app/Contents/Resources/appicon_large.png
+b9ff95f3a8ecc1c8d1801b81aca71164570c3578357ef739d33218ef9543d433  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFootLibrary/AppleControlSurface.littlefoot
+5c5e8138266a4c6b2929af171ff85fb2489a9ef46a9aa56f1faedd511cae868f  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFootLibrary/Scale.littlefoot
+8027ed0e3a9c9f56abdc8c674b34a7e322f55ee1a315f73b728a9353a21c0bc8  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFootLibrary/NoteGridBase.littlefoot
+aa92328caf0ebc8edcd4251ec23ab68bcc4ed5c59ef172e38b4edb9603fe3b5c  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFootLibrary/ClusterSync.littlefoot
+b823de5736b94548dcd3b6cddfbdbbf8c23f297d4b531f3feea46def377589ba  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFootLibrary/RPNHandler.littlefoot
+e0d7b830339818cc7df9cbd6e4bbf59cff8b1a09cd3d2290222c043a2a2b540d  archive/apps/ROLI Dashboard.app/Contents/Resources/LittleFootLibrary/ConfigIds.littlefoot
+718eb4c5a3a5564dd832ae9a36cf649f3ef257ce896dd921693eeb6101bd008a  archive/apps/ROLI Dashboard.app/Contents/Resources/RecentFilesMenuTemplate.nib
+e6c5b09776e32823e3663c263ede3cf494e6a12b9757224bcc9ca1fafe408b95  archive/apps/ROLI Dashboard.app/Contents/Info.plist
+82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0  archive/apps/ROLI Dashboard.app/Contents/PkgInfo
+357b5a9ca4d19c9ff276cd18b1b891fe17ad336107be62c8123cada66c237f5e  archive/apps/Equator2.app/Contents/_CodeSignature/CodeResources
+bcf5b6849df455f47924d2a6ad44dde68e913b057ca8c7cb0ccb5949521c335c  archive/apps/Equator2.app/Contents/MacOS/Equator2
+59d1aadfdf9eb2a37ddd6cd36716f367a7af4907d7dcfca9e2f28fc4d3404607  archive/apps/Equator2.app/Contents/Resources/Icon.icns
+718eb4c5a3a5564dd832ae9a36cf649f3ef257ce896dd921693eeb6101bd008a  archive/apps/Equator2.app/Contents/Resources/RecentFilesMenuTemplate.nib
+4f9b3ec53f6566a231299cccd154cc741cc6785f6b5452165ab18538a67a65c9  archive/apps/Equator2.app/Contents/Info.plist
+82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0  archive/apps/Equator2.app/Contents/PkgInfo
+6c64725908faeff7fb0e9f8a07e17626e6d444dedc780a439f49e9fa2b16df70  archive/apps/ROLI Studio Player.app/Contents/_CodeSignature/CodeResources
+cc9efdcac7f304e6269ff344aead9903bbbaeaca56685fafd0934fcda7a410ba  archive/apps/ROLI Studio Player.app/Contents/MacOS/ROLI Studio Player
+552a819df7cb77654ab4ac9b04c6787e05fc2010e2ff36c5ac293655331fbfbf  archive/apps/ROLI Studio Player.app/Contents/Resources/Icon.icns
+718eb4c5a3a5564dd832ae9a36cf649f3ef257ce896dd921693eeb6101bd008a  archive/apps/ROLI Studio Player.app/Contents/Resources/RecentFilesMenuTemplate.nib
+b852e48de562ec779f99889b8833b034006507decdf69c60561f079406b3f2bc  archive/apps/ROLI Studio Player.app/Contents/Info.plist
+82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0  archive/apps/ROLI Studio Player.app/Contents/PkgInfo

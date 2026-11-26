@@ -1,0 +1,33 @@
+# --- Vendor material: never committed (SPEC §2 rules 5–6) ---
+# Imaged ROLI apps and driver binary. Keep only the checksum manifest.
+/archive/*
+!/archive/SHA256SUMS.txt
+
+# Binaries and dumps derived from the ROLI driver. Findings (REPORT.md, BRIEF.md)
+# and our own analysis scripts are tracked.
+/re/rhd.arm64
+/re/rhd.bin
+/re/text.txt
+/re/symbols_arm64.txt
+/re/symbols_arm64_demangled.txt
+
+# --- Build output ---
+/core/build/
+build/
+*.o
+*.a
+*.dylib
+
+# --- Python ---
+.venv/
+__pycache__/
+*.pyc
+
+# --- Editors / OS ---
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# --- Claude Code local settings ---
+.claude/settings.local.json
