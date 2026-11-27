@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(chromawave_engine CXX)
+project(chromawave_engine C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -9,6 +9,11 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(chromawave_engine INTERFACE)
 target_include_directories(chromawave_engine INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(chromawave_engine INTERFACE cxx_std_20)
+
+# Vendored WAV decoder (MIT-0, see third_party/dr_wav/SOURCE.md and THIRD_PARTY_NOTICES).
+add_library(chromawave_dr_wav STATIC third_party/dr_wav/dr_wav_impl.c)
+target_include_directories(chromawave_dr_wav PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/third_party/dr_wav)
+target_link_libraries(chromawave_engine INTERFACE chromawave_dr_wav)
 
 enable_testing()
 

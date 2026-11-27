@@ -1,10 +1,10 @@
 # SFZ support
 
 Owner: WP-11 (sound engine) · Decision: [ADR 002](adr/002-sound-engine.md) · Status:
-**parser and opcode translation implemented** in
-`engine/include/chromawave/engine/sfz.hpp` (tests: `engine/tests/test_engine.cpp`).
-Not yet implemented: sample decoding (§4), so `missing_file` for samples and
-`ignored_metadata` are not produced yet.
+**parser, opcode translation and WAV loading implemented**:
+`engine/include/chromawave/engine/sfz.hpp` (`load`, `resolveSamples`) and
+`engine/include/chromawave/engine/sample.hpp` (`decodeWav`); tests in
+`engine/tests/test_engine.cpp`. FLAC and Ogg Vorbis decoding are not implemented yet.
 
 The engine does not embed an SFZ player. A loader (the "bridge") parses `.sfz` files and
 translates the subset below into the engine's own instrument model. This file is
@@ -112,7 +112,7 @@ because every CC-driven opcode is deferred (§6), so the two never compete for o
 
 | format | status | decoder (licence checked at source before adding: ADR 002 rule 7) |
 |---|---|---|
-| WAV | planned, first | dr_wav (dr_libs). Licence read at the end of `dr_wav.h` (v0.14.7): public domain (Unlicense) or MIT No Attribution, the user's choice |
+| WAV | **implemented** | dr_wav (dr_libs), vendored at `engine/third_party/dr_wav/` (pinned commit and SHA-256 in `SOURCE.md`). Licence: public domain (Unlicense) or MIT No Attribution; we use MIT-0 (`THIRD_PARTY_NOTICES`). Decoded to 32-bit float, interleaved |
 | FLAC | planned | dr_flac (dr_libs). Same dual licence as dr_wav |
 | Ogg Vorbis | planned | stb_vorbis (v1.25). Licence read at the end of `stb_vorbis.c`: MIT or public domain (Unlicense), the user's choice |
 | AIFF | deferred | — |
@@ -133,8 +133,24 @@ all depend on metadata in the sample file.
 
 Reading `smpl` from FLAC APPLICATION blocks and loop tags from Vorbis comments is deferred
 (§6), because the tag conventions are not covered by any source read here.
-Whether `lastSampleOffset` is inclusive, like SFZ's `loop_end`, is not stated in dr_wav's
-comments. A WAV fixture with known loop points settles it before the loader relies on it.
+The `smpl` loop end is **inclusive** (the end sample is played), the same as SFZ's
+`loop_end`, so it is used unchanged. Evidence (2026-11-27): the RIFF spec wording as quoted by
+the BASS docs (`TAG_SMPL_LOOP`) and the recordingblogs wiki ("the end sample is also
+played"); dr_wav's comment on `lastSampleOffset` ("last sample to be played in the loop");
+libsndfile (`src/wav.c`) and sfizz (`FileMetadata.cpp`) both add 1 on read to get an exclusive
+end. The original RIFF PDF was not read directly.
+
+Applying the metadata (`resolveSamples`):
+
+* `loop_mode` unset → `loop_continuous` if the file has a usable forward loop, else
+  `no_loop` (/opcodes/loop_mode/).
+* `loop_start` / `loop_end` unset → taken from that loop. Opcodes always win over the file.
+* `pitch_keycenter=sample` with no root key in the file → 60, reported as
+  `divergent_value`.
+* `offset`, `end`, `loop_start` and `loop_end` beyond the last frame are clamped to it and
+  reported as `out_of_range` **(ours)**.
+* A sample that cannot be decoded is reported as `invalid_value` on `sample`, and its regions
+  do not play. Each file is decoded once and shared by every region using it.
 
 ## 5. Built-in generators
 
@@ -202,5 +218,4 @@ The answers are now in the sections above. Sources are cited there.
 | 4 | Is C4 = 60 stated in the reference? | yes, on /tutorials/basics/ (§1) |
 | 5 | Is `#define` SFZ v2 and `#include` ARIA? | the pages say so. No behaviour impact; both are supported |
 
-No open questions remain for the current subset. One check is still owed to a fixture:
-whether `lastSampleOffset` is inclusive (§4).
+No open questions remain for the current subset. WAV loop-end inclusivity is settled in §4.

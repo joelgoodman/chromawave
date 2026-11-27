@@ -6,7 +6,9 @@
 #include <map>
 #include <string>
 
+#include "chromawave/engine/sample.hpp"
 #include "chromawave/engine/sfz.hpp"
+#include "wav_builder.hpp"
 
 static int failures = 0;
 static int checks = 0;
@@ -378,6 +380,182 @@ static void testControlOnlyOpcodes() {
     if (!in.regions.empty()) CHECK(in.regions[0].sample == "a.wav");
 }
 
+
+// --- WAV decoding (SFZ-SUPPORT §4) ---------------------------------------------
+// Expected sample values follow from the PCM encodings: 16-bit full scale is 32768,
+// 24-bit is 8388608; 8-bit is unsigned with 128 as zero.
+
+using chromawave::sample::decodeWav;
+using chromawave::sample::LoopType;
+
+static void testDecodePcm16() {
+    wavtest::Wav w;
+    w.data = wavtest::pcm16({0, 16384, -32768, -16384});
+    auto s = decodeWav(wavtest::build(w));
+    CHECK(s.has_value());
+    if (!s) return;
+    CHECK(s->sampleRate == 44100 && s->channels == 1 && s->frames == 4);
+    CHECK(s->samples.size() == 4);
+    if (s->samples.size() != 4) return;
+    CHECK(near(s->samples[0], 0.0f) && near(s->samples[1], 0.5f));
+    CHECK(near(s->samples[2], -1.0f) && near(s->samples[3], -0.5f));
+    CHECK(s->loops.empty() && !s->rootKey.has_value());
+}
+
+static void testDecodeOtherFormats() {
+    wavtest::Wav w24;
+    w24.bits = 24; w24.channels = 2; w24.rate = 48000;
+    w24.data = {0x00, 0x00, 0x40,  0x00, 0x00, 0xC0};   // +0.5 left, -0.5 right
+    auto a = decodeWav(wavtest::build(w24));
+    CHECK(a.has_value());
+    if (a) {
+        CHECK(a->channels == 2 && a->frames == 1 && a->sampleRate == 48000);
+        CHECK(a->samples.size() == 2 && near(a->samples[0], 0.5f) && near(a->samples[1], -0.5f));
+    }
+
+    wavtest::Wav wf;
+    wf.format = 3; wf.bits = 32;
+    float f = 0.25f;
+    const auto* p = reinterpret_cast<const std::uint8_t*>(&f);
+    wf.data.assign(p, p + 4);                             // test host is little-endian
+    auto b = decodeWav(wavtest::build(wf));
+    CHECK(b.has_value());
+    if (b) CHECK(b->samples.size() == 1 && near(b->samples[0], 0.25f));
+
+    wavtest::Wav w8;
+    w8.bits = 8;
+    w8.data = {128, 192, 0};
+    auto c = decodeWav(wavtest::build(w8));
+    CHECK(c.has_value());
+    if (c) CHECK(c->samples.size() == 3 && near(c->samples[0], 0.0f) && near(c->samples[1], 0.5f) &&
+                 near(c->samples[2], -1.0f));
+}
+
+static void testDecodeRejectsNonWav() {
+    std::vector<std::uint8_t> junk{'O', 'g', 'g', 'S', 0, 0, 0, 0};
+    CHECK(!decodeWav(junk).has_value());
+    CHECK(!decodeWav({}).has_value());
+}
+
+static void testDecodeLoopsAndRootKey() {
+    wavtest::Wav w;
+    w.data.assign(400, 0);                                // 200 frames of silence
+    w.smpl = true; w.smplUnityNote = 57;
+    w.loops = {{0, 10, 99}, {1, 100, 149}};               // forward, then ping-pong
+    w.inst = true; w.instUnityNote = 62;                  // smpl wins over inst
+    auto s = decodeWav(wavtest::build(w));
+    CHECK(s.has_value());
+    if (!s) return;
+    CHECK(s->frames == 200);
+    CHECK(s->loops.size() == 2);
+    if (s->loops.size() == 2) {
+        CHECK(s->loops[0].start == 10 && s->loops[0].end == 99 && s->loops[0].type == LoopType::Forward);
+        CHECK(s->loops[1].type == LoopType::PingPong);
+    }
+    CHECK(s->rootKey == 57);
+
+    wavtest::Wav onlyInst;
+    onlyInst.data.assign(4, 0);
+    onlyInst.inst = true; onlyInst.instUnityNote = 62;
+    auto t = decodeWav(wavtest::build(onlyInst));
+    CHECK(t.has_value());
+    if (t) CHECK(t->rootKey == 62);
+}
+
+
+// --- resolving samples into regions (SFZ-SUPPORT §4, §7) ----------------------
+
+static BytesReader bytes(std::map<std::string, std::vector<std::uint8_t>> m) {
+    return [m](const std::string& p) -> std::optional<std::vector<std::uint8_t>> {
+        auto it = m.find(p);
+        if (it == m.end()) return std::nullopt;
+        return it->second;
+    };
+}
+
+static std::vector<std::uint8_t> loopedWav(std::uint32_t type, int root) {
+    wavtest::Wav w;
+    w.data.assign(400, 0);                                // 200 frames
+    w.smpl = true; w.smplUnityNote = static_cast<std::uint32_t>(root);
+    w.loops = {{type, 10, 99}};
+    return wavtest::build(w);
+}
+
+static void testResolveSharesAndLinks() {
+    auto in = load("kit/main.sfz", files({{"kit/main.sfz",
+        "<region> sample=s/a.wav\n<region> sample=s/a.wav lokey=1\n<region> sample=*silence\n"}}));
+    wavtest::Wav plain; plain.data = wavtest::pcm16({1, 2, 3});
+    resolveSamples(in, "kit/main.sfz", bytes({{"kit/s/a.wav", wavtest::build(plain)}}));
+    CHECK(in.samples.size() == 1);                        // same file decoded once
+    CHECK(in.regions.size() == 3);
+    if (in.regions.size() != 3) return;
+    CHECK(in.regions[0].sampleIndex == 0 && in.regions[1].sampleIndex == 0);
+    CHECK(in.regions[2].sampleIndex == -1 && in.regions[2].plays);
+    // No loop points in the file: loop_mode defaults to no_loop (/opcodes/loop_mode/).
+    CHECK(in.regions[0].loopMode == LoopMode::NoLoop);
+    CHECK(in.report.empty());
+}
+
+static void testResolveMissingAndBadFiles() {
+    auto in = parse("<region> sample=gone.wav\n<region> sample=bad.wav\n<region> sample=gone.wav\n");
+    resolveSamples(in, "memory.sfz", bytes({{"bad.wav", {'n', 'o', 'p', 'e'}}}));
+    CHECK(in.regions.size() == 3);
+    if (in.regions.size() != 3) return;
+    CHECK(!in.regions[0].plays && !in.regions[1].plays && !in.regions[2].plays);
+    const auto* m = find(in, ReportKind::MissingFile, "sample");
+    CHECK(m != nullptr);
+    if (m) { CHECK(m->value == "gone.wav"); CHECK(m->count == 2); CHECK(m->line == 1); }
+    CHECK(find(in, ReportKind::InvalidValue, "sample") != nullptr);
+}
+
+static void testResolveFileLoopAndRoot() {
+    auto in = parse("<region> sample=a.wav pitch_keycenter=sample\n"
+                    "<region> sample=a.wav loop_mode=no_loop loop_start=20\n");
+    resolveSamples(in, "memory.sfz", bytes({{"a.wav", loopedWav(0, 57)}}));
+    CHECK(in.regions.size() == 2);
+    if (in.regions.size() != 2) return;
+    const auto& r = in.regions[0];
+    // File has a loop: loop_mode defaults to loop_continuous, points from the file.
+    CHECK(r.loopMode == LoopMode::LoopContinuous);
+    CHECK(r.loopStart == 10u && r.loopEnd == 99u);
+    CHECK(r.pitchKeycenter == 57);
+    // Opcodes override file metadata.
+    CHECK(in.regions[1].loopMode == LoopMode::NoLoop);
+    CHECK(in.regions[1].loopStart == 20u && in.regions[1].loopEnd == 99u);
+    CHECK(in.regions[1].pitchKeycenter == 60);
+    CHECK(in.report.empty());
+}
+
+static void testResolveIgnoredMetadata() {
+    auto in = parse("<region> sample=pp.wav\n<region> sample=plain.wav pitch_keycenter=sample\n");
+    wavtest::Wav plain; plain.data = wavtest::pcm16({0});
+    resolveSamples(in, "memory.sfz", bytes({{"pp.wav", loopedWav(1, 60)}, {"plain.wav", wavtest::build(plain)}}));
+    CHECK(in.regions.size() == 2);
+    if (in.regions.size() != 2) return;
+    // Ping-pong loops are not supported: reported and ignored, so no loop.
+    CHECK(in.regions[0].loopMode == LoopMode::NoLoop);
+    CHECK(!in.regions[0].loopStart.has_value());
+    CHECK(find(in, ReportKind::IgnoredMetadata, "smpl loop") != nullptr);
+    // pitch_keycenter=sample with no root key in the file: 60, reported.
+    CHECK(in.regions[1].pitchKeycenter == 60);
+    const auto* d = find(in, ReportKind::DivergentValue, "pitch_keycenter");
+    CHECK(d != nullptr);
+    if (d) CHECK(d->used == "60");
+}
+
+static void testResolveClampsToSampleLength() {
+    auto in = parse("<region> sample=a.wav offset=500 end=900 loop_end=950\n");
+    wavtest::Wav w; w.data.assign(400, 0);                // 200 frames: last frame is 199
+    resolveSamples(in, "memory.sfz", bytes({{"a.wav", wavtest::build(w)}}));
+    CHECK(in.regions.size() == 1);
+    if (in.regions.empty()) return;
+    CHECK(in.regions[0].end == 199u);
+    CHECK(in.regions[0].loopEnd == 199u);
+    CHECK(in.regions[0].offset == 199u);
+    for (const char* op : {"end", "loop_end", "offset"})
+        CHECK(find(in, ReportKind::OutOfRange, op) != nullptr);
+}
+
 int main() {
     testRegionsAndDefaults();
     testComments();
@@ -401,6 +579,15 @@ int main() {
     testExtensionValues();
     testInvalidValues();
     testControlOnlyOpcodes();
+    testDecodePcm16();
+    testDecodeOtherFormats();
+    testDecodeRejectsNonWav();
+    testDecodeLoopsAndRootKey();
+    testResolveSharesAndLinks();
+    testResolveMissingAndBadFiles();
+    testResolveFileLoopAndRoot();
+    testResolveIgnoredMetadata();
+    testResolveClampsToSampleLength();
     std::printf("%d checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;
 }

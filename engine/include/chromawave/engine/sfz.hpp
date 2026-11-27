@@ -16,6 +16,8 @@
 #include <string>
 #include <vector>
 
+#include "chromawave/engine/sample.hpp"
+
 namespace chromawave::sfz {
 
 enum class Trigger { Attack, Release };
@@ -45,6 +47,7 @@ struct Region {
     FilterType filType = FilterType::Lpf2p;
     std::optional<float> cutoff;        // unset = no filter
     float resonance = 0.0f;
+    int sampleIndex = -1;               // into Instrument::samples, after resolveSamples
     std::string file;                   // where the <region> header is
     int line = 0;
 };
@@ -69,6 +72,8 @@ struct Instrument {
     bool ok = false;        // false on a fatal parse error
     std::vector<Region> regions;
     std::vector<ReportEntry> report;
+    std::vector<sample::SampleData> samples;   // filled by resolveSamples
+    std::vector<std::string> samplePaths;      // parallel to samples
 };
 
 // Returns the file's text, or nullopt if it does not exist.
@@ -617,6 +622,89 @@ inline Instrument parse(const std::string& text, const std::string& name = "memo
         if (p == name) return text;
         return std::nullopt;
     });
+}
+
+// Returns a file's bytes, or nullopt if it does not exist.
+using BytesReader = std::function<std::optional<std::vector<std::uint8_t>>(const std::string& path)>;
+
+// Decodes each region's sample (paths relative to mainPath's folder) and applies
+// file metadata: loops and root key (SFZ-SUPPORT §4). Adds report entries.
+inline void resolveSamples(Instrument& in, const std::string& mainPath, const BytesReader& read) {
+    detail::Report report;
+    report.entries = std::move(in.report);
+    const std::string base = detail::folderOf(mainPath);
+    std::vector<std::pair<std::string, ReportKind>> failed;   // missing or undecodable paths
+
+    for (auto& r : in.regions) {
+        if (!r.plays || r.sample.empty() || r.sample[0] == '*') continue;
+        const std::string path = base + r.sample;
+        const detail::Loc loc{r.file, r.line};
+
+        int index = -1;
+        for (std::size_t i = 0; i < in.samplePaths.size(); ++i)
+            if (in.samplePaths[i] == path) index = static_cast<int>(i);
+        const ReportKind* knownBad = nullptr;
+        for (const auto& f : failed)
+            if (f.first == path) knownBad = &f.second;
+        if (index < 0 && !knownBad) {
+            auto data = read(path);
+            if (!data) {
+                report.add(ReportKind::MissingFile, "sample", r.sample, "", loc);
+                failed.push_back({path, ReportKind::MissingFile});
+                r.plays = false;
+                continue;
+            }
+            auto decoded = sample::decodeWav(*data);
+            if (!decoded) {
+                report.add(ReportKind::InvalidValue, "sample", r.sample, "", loc);
+                failed.push_back({path, ReportKind::InvalidValue});
+                r.plays = false;
+                continue;
+            }
+            in.samples.push_back(std::move(*decoded));
+            in.samplePaths.push_back(path);
+            index = static_cast<int>(in.samples.size() - 1);
+        } else if (index < 0) {
+            report.add(*knownBad, "sample", r.sample, "", loc);   // same failure, counted again
+            r.plays = false;
+            continue;
+        }
+        r.sampleIndex = index;
+        const sample::SampleData& s = in.samples[static_cast<std::size_t>(index)];
+
+        // Loops: the file's first loop, forward only (SFZ-SUPPORT §4).
+        const sample::Loop* fileLoop = nullptr;
+        if (!s.loops.empty()) {
+            if (s.loops.front().type == sample::LoopType::Forward) fileLoop = &s.loops.front();
+            else report.add(ReportKind::IgnoredMetadata, "smpl loop", r.sample, "", loc);
+        }
+        if (!r.loopMode) r.loopMode = fileLoop ? LoopMode::LoopContinuous : LoopMode::NoLoop;
+        if (fileLoop && !r.loopStart) r.loopStart = fileLoop->start;
+        if (fileLoop && !r.loopEnd) r.loopEnd = fileLoop->end;
+
+        if (r.keycenterFromSample) {
+            if (s.rootKey) r.pitchKeycenter = *s.rootKey;
+            else {
+                r.pitchKeycenter = 60;
+                report.add(ReportKind::DivergentValue, "pitch_keycenter", "sample", "60", loc);
+            }
+        }
+
+        // Frame positions must lie inside the sample.
+        if (s.frames > 0) {
+            const std::uint64_t last = s.frames - 1;
+            auto clampFrame = [&](std::uint64_t& v, const char* opcode) {
+                if (v <= last) return;
+                report.add(ReportKind::OutOfRange, opcode, std::to_string(v), std::to_string(last), loc);
+                v = last;
+            };
+            clampFrame(r.offset, "offset");
+            if (r.end) clampFrame(*r.end, "end");
+            if (r.loopStart) clampFrame(*r.loopStart, "loop_start");
+            if (r.loopEnd) clampFrame(*r.loopEnd, "loop_end");
+        }
+    }
+    in.report = std::move(report.entries);
 }
 
 }  // namespace chromawave::sfz
