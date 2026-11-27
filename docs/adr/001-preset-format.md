@@ -81,7 +81,8 @@ Rules:
   are never synthesised (SPEC §5.1).
 * **Targets are a documented, closed vocabulary** (`amp.*`, `filter.*`, `pitch`,
   `release.*`, …) mapped onto SFZ opcodes/CCs by the engine. The vocabulary is
-  specified in a separate `docs/PRESET-FORMAT.md` before implementation.
+  specified in [`docs/PRESET-FORMAT.md`](../PRESET-FORMAT.md), which also refines this ADR's
+  example (its §9 lists the differences).
 * **`version` is mandatory**; readers reject unknown major versions and ignore
   unknown keys within a known version.
 * **`meta.license` is mandatory** and must be an SPDX identifier.

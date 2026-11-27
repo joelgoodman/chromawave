@@ -108,6 +108,20 @@ Preset `expression` mappings (ADR 001) target the engine's envelope, filter and 
 parameters. They are not SFZ opcodes. SFZ files carry no per-note expression of their own,
 because every CC-driven opcode is deferred (§6), so the two never compete for one parameter.
 
+### 3.2 Playback choices the reference leaves open (engine.hpp)
+
+All **(ours)**:
+
+* **Pan:** balance law. Centre leaves both channels at full level; `pan=-100` silences the
+  right channel, and `pan=50` halves the left.
+* **Envelope segments:** linear attack, decay and release.
+* **Resampling:** linear interpolation. Its quality is good enough for tests, not for release; better
+  interpolation is a later milestone.
+* **Filters:** a zero-delay-feedback state-variable filter for the 2-pole types and a one-pole for `lpf_1p`
+  / `hpf_1p`. `resonance` sets Q = max(0.707, 0.707 · 10^(dB/20)), so 0 dB is
+  Butterworth.
+* **Round robin:** each region keeps its own counter, as sfizz does.
+
 ## 4. Sample file formats
 
 | format | status | decoder (licence checked at source before adding: ADR 002 rule 7) |

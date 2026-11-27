@@ -14,6 +14,8 @@ target_compile_features(chromawave_engine INTERFACE cxx_std_20)
 add_library(chromawave_dr_wav STATIC third_party/dr_wav/dr_wav_impl.c)
 target_include_directories(chromawave_dr_wav PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/third_party/dr_wav)
 target_link_libraries(chromawave_engine INTERFACE chromawave_dr_wav)
+# The engine consumes the core's frozen interfaces (NoteEvent, InputAdapter).
+target_include_directories(chromawave_engine INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/../core/include)
 
 enable_testing()
 
@@ -21,3 +23,9 @@ add_executable(test_engine tests/test_engine.cpp)
 target_link_libraries(test_engine PRIVATE chromawave_engine)
 target_compile_options(test_engine PRIVATE -Wall -Wextra -Wpedantic)
 add_test(NAME engine COMMAND test_engine)
+
+add_executable(test_voices tests/test_voices.cpp)
+target_link_libraries(test_voices PRIVATE chromawave_engine)
+target_compile_options(test_voices PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_definitions(test_voices PRIVATE CAPTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../captures")
+add_test(NAME voices COMMAND test_voices)

@@ -77,7 +77,8 @@ Keyswitches, CC-driven opcodes, modulation curves and ARIA extensions are deferr
 
 1. SFZ parser + subset translation, with unit tests on real files (no audio).
 2. In-memory sample voices; per-note pitch and pressure from `NoteEvent`.
-3. Capture acceptance test: replay `captures/002_slide_glide.jsonl` through the engine
+3. Capture acceptance test: replay `captures/002_slide_glide.jsonl` (pressure) and
+   `captures/005_studio_mode_bend_long.jsonl` (glide; 002 has no bend) through the engine
    and assert per-voice pitch and filter follow the recorded glide and pressure.
 4. Oscillator voice source on the same voice core.
 5. Disk streaming, when library sizes require it.
