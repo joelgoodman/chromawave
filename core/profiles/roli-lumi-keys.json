@@ -1,0 +1,25 @@
+{
+  "id": "roli-lumi-keys",
+  "match": { "vid": "0x2AF4", "pid": "0x0E00", "name_contains": "LUMI Keys" },
+  "transport": "USB_MIDI_CLASS_COMPLIANT",
+  "activation": {
+    "kind": "SEND_KEEPALIVE",
+    "packet_hex": "F0002110777D01020060F7",
+    "topology_hex": "F000211077000101005DF7",
+    "period_ms": 200
+  },
+  "capabilities": {
+    "press": "CHANNEL_AT", "glide": "PER_NOTE_BEND", "slide": "NONE",
+    "lift": "NOTE_OFF_VELOCITY", "zones": "MPE_LOWER",
+    "lights": "PER_KEY_WRITABLE", "harmony": "HOST_ONLY", "config": "DEVICE_ONLY"
+  },
+  "bend_range_semitones": 48,
+  "channel_roles": {},
+  "evidence": [
+    "docs/PROTOCOL.md",
+    "captures/029_cold_confirm.jsonl",
+    "captures/002_slide_glide.jsonl",
+    "captures/005_studio_mode_bend_long.jsonl"
+  ],
+  "notes": "Inert until armed: endAPIMode every ~200 ms plus requestTopology once (029). Press is channel pressure D0 (002). Bend is semitones over 48 and no RPN is sent (005, PROTOCOL.md). Lights are per-key but the format is not decoded: do not write."
+}

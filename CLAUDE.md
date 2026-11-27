@@ -55,15 +55,19 @@ ctest --test-dir build --output-on-failure      # or ./build/test_core directly
 
 `test_core` is a single dependency-free binary (custom `CHECK` macro, `test*()` functions
 in `core/tests/test_core.cpp`); `test_harmony` is the same style for
-`core/tests/test_harmony.cpp`. There is no per-test filter — comment out calls in `main`
+`core/tests/test_harmony.cpp`, `test_json` (strict JSON over vendored jsmn) and
+`test_profile` (loads `core/profiles/*.json`, replays the baselines through them).
+There is no per-test filter — comment out calls in `main`
 if you need to isolate one.
 
-Engine (WP-11, run from `engine/`): same CMake commands; two test binaries, same `CHECK`
-style: `./build/test_engine` (SFZ loader + WAV decoding) and `./build/test_voices` (voices,
-expression, capture replay of 002 and 005, no-allocation check). The SFZ loader is
+Engine (WP-11, run from `engine/`): same CMake commands; three test binaries, same `CHECK`
+style: `./build/test_engine` (SFZ loader + WAV decoding), `./build/test_voices` (voices,
+expression, capture replay of 002 and 005, no-allocation check) and `./build/test_preset`
+(preset reader, `engine/include/chromawave/engine/preset.hpp`; reads the examples out of
+`docs/PRESET-FORMAT.md` and `docs/HARMONY.md`, so keep those examples valid). The SFZ loader is
 `engine/include/chromawave/engine/sfz.hpp` (contract `docs/SFZ-SUPPORT.md`); voices and
 expression are `engine.hpp` (contract `docs/PRESET-FORMAT.md`). dr_wav is vendored
-unmodified in `engine/third_party/`; list any new third-party code in `THIRD_PARTY_NOTICES`.
+unmodified in `engine/third_party/`, jsmn in `core/third_party/` (see each `SOURCE.md`); list any new third-party code in `THIRD_PARTY_NOTICES`.
 
 Python tools (macOS CoreMIDI via `rtmidi`/`mido`, use the repo venv):
 
@@ -88,6 +92,9 @@ Python tools (macOS CoreMIDI via `rtmidi`/`mido`, use the repo venv):
 |---|---|
 | `test_core` | 45 checks, 0 failures |
 | `test_harmony` | 143 checks, 0 failures |
+| `test_json` | 49 checks, 0 failures |
+| `test_profile` | 93 checks, 0 failures |
+| engine `test_preset` | 88 checks, 0 failures |
 | `chromawave_replay captures/029_cold_confirm.jsonl --device lumi` | 112 messages → 112 events |
 | `chromawave_replay captures/002_slide_glide.jsonl --device lumi` | 578 events, 562 with `press=` |
 | `chromawave_replay captures/034_orchid_bidir.jsonl --device orchid` | 18 events, every note-off `id >= 0` |
@@ -128,8 +135,10 @@ Non-obvious facts that shape the code:
   chords on one channel, and a chord appears on both ch1 and ch3 (parts must not be merged).
 - Channel pressure and program change are **2-byte** messages; the replay parser once
   dropped all 562 pressure events by assuming 3 bytes.
-- Device profiles are data (see SPEC §6 JSON shape); a registry doesn't exist yet —
-  profiles are currently constructed in tests and `replay.cpp`.
+- Device profiles are data: `core/profiles/*.json`, read by `core/include/chromawave/profile.hpp`
+  (`profile::parse`, `Registry::match`, `applyRoles`). Every profile must list `evidence`
+  files and declare every capability; there is no S49 profile until it is captured.
+  `replay.cpp` still builds its profiles in code.
 
 ## Captures
 

@@ -3,7 +3,10 @@
 Decision: [ADR 001](adr/001-preset-format.md) · Sound layer: [SFZ-SUPPORT.md](SFZ-SUPPORT.md)
 · Status: **specification**. The engine implements §4, §5 and §7 as `chromawave::engine::ExpressionMap`
 (`engine/include/chromawave/engine/engine.hpp`, tests in `engine/tests/test_voices.cpp`).
-Not implemented yet: the JSON reader and validator, and fallbacks (§6).
+The reader and validator are `chromawave::engine::preset::parse`
+(`engine/include/chromawave/engine/preset.hpp`, tests in `engine/tests/test_preset.cpp`,
+which load §1's example straight from this file). Not implemented yet: saving (so
+unknown keys are reported but not yet kept), and applying fallbacks (§6) in the engine.
 
 A preset is a small JSON document. It names a sound and says how the player's per-note
 expression shapes that sound. It never mentions a device or MIDI. Expression sources

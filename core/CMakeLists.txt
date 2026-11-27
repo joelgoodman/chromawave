@@ -22,6 +22,17 @@ target_compile_options(test_harmony PRIVATE -Wall -Wextra -Wpedantic)
 target_compile_definitions(test_harmony PRIVATE CAPTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../captures")
 add_test(NAME harmony COMMAND test_harmony)
 
+add_executable(test_json tests/test_json.cpp)
+target_link_libraries(test_json PRIVATE chromawave_core)
+target_compile_options(test_json PRIVATE -Wall -Wextra -Wpedantic)
+add_test(NAME json COMMAND test_json)
+
+add_executable(test_profile tests/test_profile.cpp)
+target_link_libraries(test_profile PRIVATE chromawave_core)
+target_compile_options(test_profile PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_definitions(test_profile PRIVATE REPO_DIR="${CMAKE_CURRENT_SOURCE_DIR}/..")
+add_test(NAME profile COMMAND test_profile)
+
 add_executable(chromawave_replay tools/replay.cpp)
 target_link_libraries(chromawave_replay PRIVATE chromawave_core)
 target_compile_options(chromawave_replay PRIVATE -Wall -Wextra)

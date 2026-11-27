@@ -227,4 +227,6 @@ key means that stage is off.
 | `arp.gate` | 0.05–1, default 0.5 |
 | `arp.seed` | integer, default 1; only for `random` |
 
-The JSON reader is not built yet (same as the rest of the preset format).
+Read by `engine/include/chromawave/engine/preset.hpp`; `engine/tests/test_preset.cpp`
+loads the example above straight from this file. A bad value turns that stage off with a
+warning, and the rest of the preset still loads **(ours)**.
