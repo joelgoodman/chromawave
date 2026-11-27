@@ -97,7 +97,7 @@ and the SFZ sounds they reference.
   the core; no frozen interface changes.
 * **WP-8 (harmony)** must expose its settings in a form the `harmony` block can
   serialise; its unit tests should round-trip presets.
-* **WP-4 (JUCE shell)** hosts the engine and preset browser.
+* **WP-4 (app shell, [ADR 003](003-plugin-framework.md))** hosts the engine and preset browser.
 * **Synthesised sounds are wanted** but are not specified here. SFZ covers sample
   playback only, so synthesis needs its own engine and a second `sound` kind, decided
   in a separate ADR. The performance layer is designed so `sound` can gain that kind
@@ -137,8 +137,8 @@ Consequences of the log:
 * sfizz cannot be adopted as a living upstream dependency. **Decided in
   [ADR 002](002-sound-engine.md):** our own expression-first engine, with SFZ read
   through an import bridge for a documented opcode subset.
-* WP-4's framework choice should be revisited; JUCE is no longer the default for an
-  MIT project.
+* WP-4's framework is proposed in [ADR 003](003-plugin-framework.md) (CLAP + clap-wrapper;
+  licences re-checked at source there). JUCE is not the default for an MIT project.
 
 ## Alternatives considered
 
