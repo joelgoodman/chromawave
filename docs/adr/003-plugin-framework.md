@@ -56,7 +56,7 @@ in every option is **unverified** and goes into the acceptance gate.
    `NoteEvent`, drives the WP-11 engine, and owns transport (ports, timestamps). The
    adapter, the core and the engine stay framework-free, so if this ADR is ever reversed
    only the adapter changes.
-5. **GUI library is a separate, later decision** (ADR 004). CLAP and clap-wrapper ship no
+5. **GUI library is a separate decision:** [ADR 004](004-gui.md) (proposed: web UI in an embedded WebView). CLAP and clap-wrapper ship no
    GUI. Candidates must be MIT-compatible and checked at source like the table above.
    Until then the plugin exposes parameters to the host's generic editor.
 6. **Notices:** every component in the table that we ship is listed with its licence
@@ -94,7 +94,7 @@ back to review, with iPlug2 as the fallback (below).
   already handles MPE-style MIDI, so the adapter falls back to it. Gate row 6 says
   where this applies.
 * **AAX (Pro Tools) is not supported** without Avid's SDK terms. Revisit only on demand.
-* **WP-4** in `docs/SPEC.md` points at this ADR. The new GUI ADR (004) becomes a WP-4
+* **WP-4** in `docs/SPEC.md` points at this ADR. The GUI ADR ([004](004-gui.md)) is a WP-4
   prerequisite for any UI work.
 * **WP-5** (MPE output validation) is unaffected: it tests the core's MIDI output, not
   the plugin format.
