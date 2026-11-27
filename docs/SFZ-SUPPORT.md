@@ -21,15 +21,14 @@ Where players disagree, the reference says so. Our choice is recorded in the
 | rule | behaviour | basis |
 |---|---|---|
 | Opcodes are `name=value`, separated by whitespace, no spaces around `=` | supported | /headers/region/ |
-| Comments: `//` to end of line | supported | used in reference examples; no dedicated spec page found |
-| Comments: `/* … */` | **open question 1** | not shown on any page read |
+| Comments: `//` to end of line, and `/* … */` blocks (may span lines) | both supported. A comment also ends an opcode value mid-line. An unterminated block comment is a load error with `file:line`. `#` starts a directive, never a comment | the reference shows only `//` (examples on /tutorials/basics/ and opcode pages). The block form follows sfizz's parser (`Parser::getCommentType`, `Parser::skipComment`, `Parser::extractToEol` in `src/sfizz/parser/Parser.cpp`) so that files written for sfizz load |
 | Header hierarchy: `<control>` → `<global>` → `<master>` → `<group>` → `<region>` | supported. A setting at a lower level overrides the one above it. Each header stays active until the next header of the same kind or end of file | /headers/ |
 | `#define $NAME value` | supported. Substituted wherever `$NAME` appears in later text | /opcodes/define/ (SFZ v2) |
 | `#include "file.sfz"` | supported, including nested includes. The path is relative to the **main** SFZ file's folder. Extensions `.sfz` and `.sfzh`. An include cycle is a load error | /opcodes/include/ (ARIA); cycle rule **(ours)** |
-| `sample` values containing spaces | the value runs until the next `name=` token or end of line. Any character except `=` is allowed | "special characters allowed except =" (/opcodes/sample/); token rule **(ours)** |
+| `sample` values containing spaces | the value runs until the next `name=` token, a comment start, or end of line. Any character except `=` is allowed. Because of the comment rule, a path containing `//` or `/*` is cut short; this is reported as `missing_file` | "special characters allowed except =" (/opcodes/sample/); token rule **(ours)** |
 | Path separators | `\` and `/` are both accepted and normalised to `/` | the reference uses both styles in examples; normalisation **(ours)** |
 | Absolute sample paths | rejected and reported, so bundles stay portable (ADR 001: paths are relative) | **(ours)**. Cakewalk allows relative paths only, while ARIA and sfizz allow absolute (/opcodes/default_path/) |
-| Note names (`c4`, `D#4`, `c#2`) for `key`, `lokey`, `hikey`, `pitch_keycenter` | supported, with **C4 = 60** | middle C = 60 is stated; the C4 octave convention is inferred from reference examples (`lokey=72` ≡ `c5`) |
+| Note names (`c4`, `D#4`, `c#2`, `eb3`, `c-1`) for `key`, `lokey`, `hikey`, `pitch_keycenter` | supported, with **C4 = 60** (International Pitch Notation, so `c-1` = 0). Case-insensitive. One accidental, `#` or `b`. `e#`, `b#`, `fb` and `cb` are rejected and reported as `invalid_value`. Results outside 0–127 are invalid. Numbers are tried first; a value is read as a note name only if it is not an integer | C4 = 60 is stated on /tutorials/basics/ ("International Pitch Notation, which states C4=MIDI note number 60"). That page warns that many samplers use C3 = 60; /opcodes/octave_offset/ is the SFZ way to shift this and is deferred (§6). Parsing details follow sfizz's `readNoteValue` in `src/sfizz/Opcode.cpp`: the octave is added as `(octave + 1) * 12`; sharps are allowed on c d f g a; flats on d e g a b |
 
 ## 2. Supported headers
 
@@ -56,11 +55,11 @@ the bridge produces.
 | `key` | int · — · 0–127, or −1 = never triggers | sets `lokey`, `hikey` and `pitch_keycenter`. Applied in file order, so a later `lokey`/`hikey` overrides it |
 | `lokey` / `hikey` | int · 0 / 127 · 0–127 (−1 = no key trigger, SFZ v2) | key range of the region |
 | `lovel` / `hivel` | int · 1 / 127 · 1–127 | velocity range, matched against `NoteEvent` strike scaled to 1–127 |
-| `pitch_keycenter` | int · 60 · 0–127, or `sample` (SFZ v2) | root note. `sample` reads the root from the file's metadata; if none is found, 60 is used and the region is reported |
+| `pitch_keycenter` | int · 60 · 0–127, or `sample` (SFZ v2) | root note. `sample` reads the root from the file's metadata (§4); if none is found, 60 is used and the region is reported |
 | `pitch_keytrack` | int · 100 · −1200–1200 cents per key | added beyond ADR 002's list because drum kits rely on `0` |
 | `tune` | int · 0 · −100–100 cents | fine tune. ARIA accepts about ±2400 and floats; we accept those values too and report them as an extension |
 | `transpose` | int · 0 · −127–127 semitones | transpose |
-| `seq_length` / `seq_position` | int · 1 / 1 · 1–100 | round robin. `seq_position=0` is treated as 1 and reported, as sfizz does (the reference says most players don't play it) |
+| `seq_length` / `seq_position` | int · 1 / 1 · 1–100 | round robin. A value outside 1–100 (including `seq_position=0`, which the reference says most players don't play) becomes 1 and is reported as `divergent_value`. This matches sfizz, whose `Default::sequence` falls back to 1 for any out-of-range value, including values above 100 (`src/sfizz/Defaults.cpp`, `Opcode.cpp`) |
 | `trigger` | enum · `attack` | `attack` and `release` are supported. `first`, `legato` and `release_key` are reported (deferred, §6) |
 
 ### Playback
@@ -73,7 +72,7 @@ the bridge produces.
 | `loop_start` / `loop_end` (aliases `loopstart` / `loopend`) | int · from the file's first loop, else 0 · frames, end inclusive | loop points |
 | `volume` | float · 0 · −144–6 dB | region gain. Values above +6 are accepted and reported |
 | `pan` | float · 0 · −100–100 % | stereo position |
-| `amp_veltrack` | float · 100 · −100–100 % | how much amplitude follows velocity. Uses the reference's gain formula (open question 2) |
+| `amp_veltrack` | float · 100 · −100–100 % | how much amplitude follows velocity. Formula in §3.1 |
 
 ### Envelope and filter
 
@@ -87,6 +86,21 @@ the bridge produces.
 | `cutoff` | float · unset = no filter · 0 to sample rate ÷ 2, in Hz | filter cutoff. `cutoff=0` differs between players, so it is reported and treated as "no filter" **(ours)** |
 | `resonance` | float · 0 · 0–40 dB | filter resonance |
 
+### 3.1 Velocity to amplitude
+
+Let `v` be strike velocity in 1–127, `c = (v/127)²` (the default velocity curve), and
+`t = amp_veltrack / 100`. The region's amplitude factor (linear, not dB) is:
+
+| case | amplitude | basis |
+|---|---|---|
+| `t = 1` (default) | `c`, i.e. `20·log10((v/127)²)` dB | stated on /opcodes/amp_veltrack/ |
+| `0 ≤ t ≤ 1` | `1 − t·(1 − c)` | the reference gives no formula for other values; taken from sfizz `velocityCurve` in `src/sfizz/RegionStateful.cpp`. At `t = 1` it reduces to the reference formula |
+| `−1 ≤ t < 0` | `|t|·(1 − c)` | same sfizz source. At `t = −1`, `v = 127` is silent, as the reference says |
+
+The negative case is not a mirror of the positive one: at `t = −0.5` the gain is at most
+0.5. Values outside ±100 are clamped and reported as `out_of_range`. sfizz keeps them, so
+this is a divergence **(ours)**. Custom curves (`amp_velcurve_N`) are deferred (§6).
+
 Preset `expression` mappings (ADR 001) target the engine's envelope, filter and pitch
 parameters. They are not SFZ opcodes. SFZ files carry no per-note expression of their own,
 because every CC-driven opcode is deferred (§6), so the two never compete for one parameter.
@@ -95,15 +109,29 @@ because every CC-driven opcode is deferred (§6), so the two never compete for o
 
 | format | status | decoder (licence checked at source before adding: ADR 002 rule 7) |
 |---|---|---|
-| WAV | planned, first | dr_wav (dr_libs; MIT-0 per ADR 001's log, not yet checked at source) |
-| FLAC | planned | dr_flac (as above) |
-| Ogg Vorbis | planned | stb_vorbis (public domain per ADR 002, not yet checked at source) |
+| WAV | planned, first | dr_wav (dr_libs). Licence read at the end of `dr_wav.h` (v0.14.7): public domain (Unlicense) or MIT No Attribution, the user's choice |
+| FLAC | planned | dr_flac (dr_libs). Same dual licence as dr_wav |
+| Ogg Vorbis | planned | stb_vorbis (v1.25). Licence read at the end of `stb_vorbis.c`: MIT or public domain (Unlicense), the user's choice |
 | AIFF | deferred | — |
 
 The reference lists WAV and Ogg Vorbis for SFZ v1, and adds AIFF and FLAC for SFZ v2 and
-ARIA (/opcodes/sample/). Reading loop points and root note from file metadata, which
-`loop_mode` and `pitch_keycenter=sample` need, depends on what the decoder exposes. That
-is not verified yet (open question 3).
+ARIA (/opcodes/sample/).
+
+### File metadata: loop points and root key
+
+`loop_mode`'s default, `loop_start` / `loop_end` when unset, and `pitch_keycenter=sample`
+all depend on metadata in the sample file.
+
+| format | what we read | basis |
+|---|---|---|
+| WAV | **loops:** the `smpl` chunk's first loop (`drwav_smpl.pLoops[0]`: `firstSampleOffset`, `lastSampleOffset`, `type`). Only forward loops (`type` 0) are used; ping-pong and backward loops are reported and ignored. **Root key:** `smpl.midiUnityNote`, or `inst.midiUnityNote` if there is no `smpl` chunk **(ours: precedence)** | dr_wav parses `smpl`, `inst` and `acid` chunks when the file is opened with `drwav_init_file_with_metadata` / `drwav_init_memory_with_metadata` (not in sequential mode). Results are in `pWav->pMetadata[]` |
+| FLAC | **none yet.** Loop and root metadata in the file are ignored, and a report entry says so | dr_flac passes APPLICATION and VORBIS_COMMENT blocks to a `drflac_meta_proc` callback raw and does not interpret loops; we would have to parse a `riff` APPLICATION block or loop tags ourselves |
+| Ogg Vorbis | **none yet**, as for FLAC | `stb_vorbis_get_comment` returns raw `KEY=value` strings; nothing interprets loop tags |
+
+Reading `smpl` from FLAC APPLICATION blocks and loop tags from Vorbis comments is deferred
+(§6), because the tag conventions are not covered by any source read here.
+Whether `lastSampleOffset` is inclusive, like SFZ's `loop_end`, is not stated in dr_wav's
+comments. A WAV fixture with known loop points settles it before the loader relies on it.
 
 ## 5. Built-in generators
 
@@ -124,6 +152,8 @@ is not verified yet (open question 3).
 * Polyphony groups (`group`, `off_by`). Hi-hat choke depends on these, so they are the first candidate.
 * `lorand` / `hirand`.
 * `note_offset` / `octave_offset`.
+* Custom velocity curves (`amp_velcurve_N`).
+* Loop and root metadata in FLAC and Ogg Vorbis files.
 * AIFF.
 * All other ARIA extensions.
 
@@ -138,6 +168,8 @@ for each:
 | `unsupported_header` | `<effect>` at `kit.sfz:3` |
 | `out_of_range` | `volume=12` clamped to 6 |
 | `divergent_value` | `end=0`, `seq_position=0`, `cutoff=0` |
+| `invalid_value` | `key=e#4`, `lokey=c9` (above 127) |
+| `ignored_metadata` | ping-pong loop in `a4.wav`; loop tags in a FLAC file |
 | `extension_value` | `tune=-1200`, accepted beyond the SFZ v1 range |
 | `missing_file` | `sample=Samples\a4.wav` not found |
 | `rejected_path` | an absolute `sample` path |
@@ -155,12 +187,17 @@ value used instead. The report is plain data. The UI shows it through the messag
   file is checked.
 * Every fixture asserts the full load report as well as the translated model.
 
-## Open questions
+## Resolved questions (2026-11-27)
 
-| # | question | how to resolve |
+The answers are now in the sections above. Sources are cited there.
+
+| # | question | answer |
 |---|---|---|
-| 1 | Should `/* … */` block comments be accepted? Real-world files may use them, but no page read shows them | survey the CC0 test libraries, and read sfizz's parser as a reference |
-| 2 | Exact `amp_veltrack` gain formula | copy it from /opcodes/amp_veltrack/ into this file with the page cited, then test against it |
-| 3 | Do dr_wav and dr_flac expose loop points (`smpl` chunk) and the root key? | read the decoder source when it is added |
-| 4 | Is the C4 = 60 note-name convention stated anywhere in the reference, or only implied by its examples? | find it in the reference, or confirm with the CC0 libraries' files |
-| 5 | Version conflict: the #define page says SFZ v2, #include says ARIA | no behaviour impact; note only |
+| 1 | Accept `/* … */` comments? | yes, as sfizz does (§1). The reference shows only `//` |
+| 2 | `amp_veltrack` formula | the reference covers `t = 1`; other values follow sfizz (§3.1) |
+| 3 | Can the decoders read loop points and the root key? | dr_wav can (`smpl`, `inst`). dr_flac and stb_vorbis only pass raw metadata through, so FLAC and Ogg loop metadata are deferred (§4) |
+| 4 | Is C4 = 60 stated in the reference? | yes, on /tutorials/basics/ (§1) |
+| 5 | Is `#define` SFZ v2 and `#include` ARIA? | the pages say so. No behaviour impact; both are supported |
+
+No open questions remain for the current subset. One check is still owed to a fixture:
+whether `lastSampleOffset` is inclusive (§4).
