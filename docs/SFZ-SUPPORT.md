@@ -1,7 +1,10 @@
 # SFZ support
 
 Owner: WP-11 (sound engine) · Decision: [ADR 002](adr/002-sound-engine.md) · Status:
-**specification, nothing implemented yet**
+**parser and opcode translation implemented** in
+`engine/include/chromawave/engine/sfz.hpp` (tests: `engine/tests/test_engine.cpp`).
+Not yet implemented: sample decoding (§4), so `missing_file` for samples and
+`ignored_metadata` are not produced yet.
 
 The engine does not embed an SFZ player. A loader (the "bridge") parses `.sfz` files and
 translates the subset below into the engine's own instrument model. This file is
@@ -22,7 +25,7 @@ Where players disagree, the reference says so. Our choice is recorded in the
 |---|---|---|
 | Opcodes are `name=value`, separated by whitespace, no spaces around `=` | supported | /headers/region/ |
 | Comments: `//` to end of line, and `/* … */` blocks (may span lines) | both supported. A comment also ends an opcode value mid-line. An unterminated block comment is a load error with `file:line`. `#` starts a directive, never a comment | the reference shows only `//` (examples on /tutorials/basics/ and opcode pages). The block form follows sfizz's parser (`Parser::getCommentType`, `Parser::skipComment`, `Parser::extractToEol` in `src/sfizz/parser/Parser.cpp`) so that files written for sfizz load |
-| Header hierarchy: `<control>` → `<global>` → `<master>` → `<group>` → `<region>` | supported. A setting at a lower level overrides the one above it. Each header stays active until the next header of the same kind or end of file | /headers/ |
+| Header hierarchy: `<control>` → `<global>` → `<master>` → `<group>` → `<region>` | supported. A setting at a lower level overrides the one above it. Each header stays active until the next header of the same kind or end of file. A new `<global>` also clears the current `<master>` and `<group>`, and a new `<master>` clears the current `<group>` **(ours)** | /headers/ |
 | `#define $NAME value` | supported. Substituted wherever `$NAME` appears in later text | /opcodes/define/ (SFZ v2) |
 | `#include "file.sfz"` | supported, including nested includes. The path is relative to the **main** SFZ file's folder. Extensions `.sfz` and `.sfzh`. An include cycle is a load error | /opcodes/include/ (ARIA); cycle rule **(ours)** |
 | `sample` values containing spaces | the value runs until the next `name=` token, a comment start, or end of line. Any character except `=` is allowed. Because of the comment rule, a path containing `//` or `/*` is cut short; this is reported as `missing_file` | "special characters allowed except =" (/opcodes/sample/); token rule **(ours)** |
@@ -60,7 +63,7 @@ the bridge produces.
 | `tune` | int · 0 · −100–100 cents | fine tune. ARIA accepts about ±2400 and floats; we accept those values too and report them as an extension |
 | `transpose` | int · 0 · −127–127 semitones | transpose |
 | `seq_length` / `seq_position` | int · 1 / 1 · 1–100 | round robin. A value outside 1–100 (including `seq_position=0`, which the reference says most players don't play) becomes 1 and is reported as `divergent_value`. This matches sfizz, whose `Default::sequence` falls back to 1 for any out-of-range value, including values above 100 (`src/sfizz/Defaults.cpp`, `Opcode.cpp`) |
-| `trigger` | enum · `attack` | `attack` and `release` are supported. `first`, `legato` and `release_key` are reported (deferred, §6) |
+| `trigger` | enum · `attack` | `attack` and `release` are supported. Regions with `first`, `legato` or `release_key` are reported (deferred, §6) and not played, rather than triggered on the wrong event **(ours)** |
 
 ### Playback
 
@@ -168,7 +171,7 @@ for each:
 | `unsupported_header` | `<effect>` at `kit.sfz:3` |
 | `out_of_range` | `volume=12` clamped to 6 |
 | `divergent_value` | `end=0`, `seq_position=0`, `cutoff=0` |
-| `invalid_value` | `key=e#4`, `lokey=c9` (above 127) |
+| `invalid_value` | `key=e#4`, `lokey=c10` (132, above 127) |
 | `ignored_metadata` | ping-pong loop in `a4.wav`; loop tags in a FLAC file |
 | `extension_value` | `tune=-1200`, accepted beyond the SFZ v1 range |
 | `missing_file` | `sample=Samples\a4.wav` not found |

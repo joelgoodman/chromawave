@@ -57,6 +57,10 @@ ctest --test-dir build --output-on-failure      # or ./build/test_core directly
 in `core/tests/test_core.cpp`); there is no per-test filter — comment out calls in `main`
 if you need to isolate one.
 
+Engine (WP-11, header-only, run from `engine/`): same CMake commands; tests are the single
+binary `./build/test_engine` (same `CHECK` style). The SFZ loader is
+`engine/include/chromawave/engine/sfz.hpp`; its contract is `docs/SFZ-SUPPORT.md`.
+
 Python tools (macOS CoreMIDI via `rtmidi`/`mido`, use the repo venv):
 
 ```bash

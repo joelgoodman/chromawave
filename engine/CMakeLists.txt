@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.20)
+project(chromawave_engine CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Header-only sound engine (WP-11, ADR 002). No plugin framework, no hardware.
+add_library(chromawave_engine INTERFACE)
+target_include_directories(chromawave_engine INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_features(chromawave_engine INTERFACE cxx_std_20)
+
+enable_testing()
+
+add_executable(test_engine tests/test_engine.cpp)
+target_link_libraries(test_engine PRIVATE chromawave_engine)
+target_compile_options(test_engine PRIVATE -Wall -Wextra -Wpedantic)
+add_test(NAME engine COMMAND test_engine)
