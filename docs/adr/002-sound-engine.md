@@ -58,7 +58,7 @@ licence).
    domain) for decoding. Each dependency's licence is checked at source before adding
    it (CLAUDE.md licence rule).
 
-### Initial SFZ subset (target, to be refined in `docs/SFZ-SUPPORT.md`)
+### Initial SFZ subset (target; refined in [`docs/SFZ-SUPPORT.md`](../SFZ-SUPPORT.md))
 
 Chosen to cover the CC0 libraries named in ADR 001's verification log:
 
