@@ -178,7 +178,7 @@ Layers, bottom-up:
 | codec | ROLI packet build/verify, bit packing | `core/include/chromawave/sysex.hpp` |
 | input | MIDI bytes → `NoteEvent`, capability-driven | `core/include/chromawave/input.hpp` |
 | model | `NoteEvent`, capabilities, profiles, part roles | `core/include/chromawave/canonical.hpp` |
-| harmony | chords/arp/scale, host-side, bypassable | to be built (`core/harmony/`) |
+| harmony | chords/arp/scale, host-side, bypassable | `core/include/chromawave/harmony.hpp` (contract `docs/HARMONY.md`) |
 | output | `NoteEvent` → MPE / poly-AT / plain | `core/include/chromawave/router.hpp` |
 | sound | `NoteEvent` → audio: sample + synth voices on one voice core; SFZ import bridge (ADR 002) | to be built (`engine/`) |
 
@@ -289,7 +289,7 @@ them autonomously.
 | WP-5 | **MPE output validation** — drive a third-party MPE synth (Surge XT) from captures, verify pressure/bend | `app/`, `docs/MPE-VALIDATION.md` | WP-4 | pressure and bend audibly/measurably correct; report with evidence |
 | WP-6 | **S49 profile [HW]** — capture + profile + poly-AT→MPE test | `docs/devices/kontrol-s49.md`, `captures/s49_*` | hardware | profile written; `A0` pressure drives MPE output |
 | WP-7 | **Orchid completion [HW]** — bass/drums/chord-button captures | `docs/devices/orchid.md`, `captures/orchid_*` | hardware | four channels captured; clock-stall retested |
-| WP-8 | **Harmony engine** — chords/arp/scale, host-side, bypassable, no hardware | `core/harmony/`, `core/tests/test_harmony.cpp` | core | deterministic unit tests; documented interaction with on-device harmony |
+| WP-8 | **Harmony engine** — chords/arp/scale, host-side, bypassable, no hardware | `core/include/chromawave/harmony.hpp`, `core/tests/test_harmony.cpp`, `docs/HARMONY.md` | core | deterministic unit tests; documented interaction with on-device harmony. **Met:** 143 checks incl. captures 005 and 034; on-device interaction in HARMONY.md §1.5 |
 | WP-9 | **CI + corpus harness** — run tests and replay counts on every change | `.github/workflows/ci.yml`, `tools/check.sh` | WP-1 | CI green; baseline counts enforced |
 | WP-10 | **Preservation + release readiness** — firmware/config reality, what ships, what must not | `docs/RELEASE-READINESS.md` | — | checklist with evidence status per item |
 | WP-11 | **Sound engine** — MIT, expression-first; one voice core for sample and oscillator sources; SFZ import bridge for a documented opcode subset (ADR 002). No hardware, no plugin framework | `engine/`, `engine/tests/`, `docs/SFZ-SUPPORT.md`, `THIRD_PARTY_NOTICES` | core interfaces | (1) SFZ parser + subset translation pass unit tests on the CC0 libraries named in ADR 001, and skipped opcodes are reported; (2) replaying captures through the engine shows per-voice filter following the recorded pressure (`002_slide_glide.jsonl`) and per-voice pitch following the recorded glide (`005_studio_mode_bend_long.jsonl`; 002 contains no bend, glide was gated off: PROTOCOL.md), offline render, asserted numerically — **met** by `test_voices`; (3) oscillator source plays through the same voice core; (4) no allocation or locking on the audio thread, checked by test — allocation **checked** by `test_voices` (counting `operator new`); locking is absent by construction (no mutex in `engine.hpp`). Disk streaming is a later milestone |

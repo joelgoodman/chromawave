@@ -16,6 +16,12 @@ target_link_libraries(test_core PRIVATE chromawave_core)
 target_compile_options(test_core PRIVATE -Wall -Wextra -Wpedantic)
 add_test(NAME core COMMAND test_core)
 
+add_executable(test_harmony tests/test_harmony.cpp)
+target_link_libraries(test_harmony PRIVATE chromawave_core)
+target_compile_options(test_harmony PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_definitions(test_harmony PRIVATE CAPTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../captures")
+add_test(NAME harmony COMMAND test_harmony)
+
 add_executable(chromawave_replay tools/replay.cpp)
 target_link_libraries(chromawave_replay PRIVATE chromawave_core)
 target_compile_options(chromawave_replay PRIVATE -Wall -Wextra)

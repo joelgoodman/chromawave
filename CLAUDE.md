@@ -54,7 +54,8 @@ ctest --test-dir build --output-on-failure      # or ./build/test_core directly
 ```
 
 `test_core` is a single dependency-free binary (custom `CHECK` macro, `test*()` functions
-in `core/tests/test_core.cpp`); there is no per-test filter — comment out calls in `main`
+in `core/tests/test_core.cpp`); `test_harmony` is the same style for
+`core/tests/test_harmony.cpp`. There is no per-test filter — comment out calls in `main`
 if you need to isolate one.
 
 Engine (WP-11, run from `engine/`): same CMake commands; two test binaries, same `CHECK`
@@ -86,6 +87,7 @@ Python tools (macOS CoreMIDI via `rtmidi`/`mido`, use the repo venv):
 | check | expected |
 |---|---|
 | `test_core` | 45 checks, 0 failures |
+| `test_harmony` | 143 checks, 0 failures |
 | `chromawave_replay captures/029_cold_confirm.jsonl --device lumi` | 112 messages → 112 events |
 | `chromawave_replay captures/002_slide_glide.jsonl --device lumi` | 578 events, 562 with `press=` |
 | `chromawave_replay captures/034_orchid_bidir.jsonl --device orchid` | 18 events, every note-off `id >= 0` |
@@ -97,7 +99,7 @@ Python tools (macOS CoreMIDI via `rtmidi`/`mido`, use the repo venv):
 ```
 device bytes ──InputAdapter──▶ NoteEvent ──NoteRouter──▶ MPE / PolyAT / Plain MIDI
      ▲                             ▲
-  Arming (keepalive)        Harmony (chord/arp/scale, host-side, not built yet)
+  Arming (keepalive)        Harmony (chord/arp/scale, host-side)
 ```
 
 | layer | file |
@@ -107,6 +109,7 @@ device bytes ──InputAdapter──▶ NoteEvent ──NoteRouter──▶ MPE
 | activation: device state machine, `endAPIMode` keepalive | `core/include/chromawave/arming.hpp` |
 | input: MIDI → canonical, one adapter driven by capabilities | `core/include/chromawave/input.hpp` |
 | output: canonical → MPE / poly-AT / plain | `core/include/chromawave/router.hpp` |
+| harmony: scale / chord / arp on `NoteEvent`s, beat-clocked by the host (`docs/HARMONY.md`) | `core/include/chromawave/harmony.hpp` |
 
 Transport (ports, timestamps) belongs to the host app, not the core. The planned app shell
 plugin/standalone (`app/`) consumes the core and must not modify it. The capability model

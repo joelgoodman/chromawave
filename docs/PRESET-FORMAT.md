@@ -48,7 +48,7 @@ wins; the differences are listed in §9.
 | `meta` | object | yes | §3 |
 | `sound` | object | yes | exactly one sound kind: `{ "sfz": "<path>" }` today. A synth kind is added later without changing `expression` or `harmony` (ADR 002) |
 | `expression` | object | no | §4. If missing, the defaults in §4.3 apply |
-| `harmony` | object | no | owned by WP-8 (chords, arps, scales). Its schema is not defined yet. v1 readers keep it unchanged and do not interpret it |
+| `harmony` | object | no | scale, quantise, chord and arp settings: [HARMONY.md](HARMONY.md) §6 (WP-8) |
 
 General rules (ADR 001):
 
