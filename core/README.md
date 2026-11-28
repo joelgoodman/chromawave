@@ -34,6 +34,11 @@ capture corpus (`../captures/`), not from the implementation.
 ./build/chromawave_replay ../captures/002_slide_glide.jsonl  --device lumi   # 562 pressure events
 ```
 
+Device profiles are loaded from `profiles/*.json` (path compiled in by CMake;
+override with `--profiles <dir>`). `--device` takes a profile id or the alias
+`lumi` / `orchid`. There is no S49 profile until it is captured, so `--device s49`
+exits with an error.
+
 Replay is the acceptance mechanism: if a change breaks parsing of a real capture,
 it shows up as a count or an unmatched note id, not as a unit-test opinion.
 
