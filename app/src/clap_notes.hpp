@@ -13,6 +13,7 @@
 #pragma once
 
 #include <array>
+#include <optional>
 #include <clap/clap.h>
 
 #include "chromawave/canonical.hpp"
@@ -31,7 +32,7 @@ public:
             case CLAP_EVENT_NOTE_ON: {
                 const auto* e = reinterpret_cast<const clap_event_note_t*>(h);
                 // A note-on for a key that is still held ends the old instance first.
-                endMatching(e->note_id, e->port_index, e->channel, e->key, 0.0f, sink, true);
+                endMatching(e->note_id, e->port_index, e->channel, e->key, std::nullopt, sink, true);
                 Slot* s = freeSlot();
                 if (!s) return;   // more notes than slots: drop (the engine has fewer voices)
                 *s = Slot{true, e->note_id, e->port_index, e->channel, e->key, next_++};
@@ -47,7 +48,10 @@ public:
             case CLAP_EVENT_NOTE_OFF:
             case CLAP_EVENT_NOTE_CHOKE: {
                 const auto* e = reinterpret_cast<const clap_event_note_t*>(h);
-                const float lift = h->type == CLAP_EVENT_NOTE_OFF ? static_cast<float>(e->velocity) : 0.0f;
+                // A choke has no release velocity: lift stays absent (ADR 005).
+                const std::optional<float> lift =
+                    h->type == CLAP_EVENT_NOTE_OFF ? std::optional<float>(static_cast<float>(e->velocity))
+                                                   : std::nullopt;
                 endMatching(e->note_id, e->port_index, e->channel, e->key, lift, sink, false);
                 return;
             }
@@ -56,6 +60,7 @@ public:
                 for (auto& s : slots_) {
                     if (!s.used || !matches(s, e->note_id, e->port_index, e->channel, e->key)) continue;
                     NoteEvent n;
+                    n.kind = NoteKind::Update;
                     n.id = s.canonical;
                     n.pitch = s.key;
                     const float v = static_cast<float>(e->value);
@@ -105,7 +110,7 @@ private:
     }
 
     template <class Sink>
-    void endMatching(int32_t noteId, int16_t port, int16_t channel, int16_t key, float lift,
+    void endMatching(int32_t noteId, int16_t port, int16_t channel, int16_t key, std::optional<float> lift,
                      Sink&& sink, bool retrigger) {
         for (auto& s : slots_) {
             if (!s.used) continue;
@@ -114,6 +119,7 @@ private:
                           : !matches(s, noteId, port, channel, key))
                 continue;
             NoteEvent n;
+            n.kind = NoteKind::Off;
             n.id = s.canonical;
             n.pitch = s.key;
             n.lift = lift;

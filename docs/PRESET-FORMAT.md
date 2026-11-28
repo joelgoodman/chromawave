@@ -169,9 +169,9 @@ the text above is silent:
   (`docs/EXPRESSION-MODEL.md` §0.3). Capabilities have no emulated state yet, so present
   means native **(ours)**.
 * An absent dimension with `fallback: "none"` ignores per-note values even when events
-  carry them. The core reports a lift on every note-off, so on a device without
-  `NOTE_OFF_VELOCITY` the release stays at its base (capture `034_orchid_bidir.jsonl`:
-  note-offs `80 nn 00` would otherwise halve it) **(ours)**.
+  carry them **(ours)**. Since ADR 005 the core no longer sends a lift on devices without
+  `NOTE_OFF_VELOCITY` (capture `034_orchid_bidir.jsonl`: note-offs `80 nn 00` carry no
+  lift), so this rule is a guard rather than a workaround.
 * Until the host has sent a value for a global control, a mapping that falls back to it
   has no value and its target stays at its base **(ours)**.
 * `lift` reads its fallback control once, at the note-off, like the per-note lift

@@ -274,7 +274,7 @@ changes**. If a device needs a core change, that is an architecture bug: report 
 | every test binary | the counts in `CLAUDE.md` "Definition of done" (enforced by `tools/check.sh`) |
 | `chromawave_replay captures/029_cold_confirm.jsonl --device lumi` | 112 messages → 112 events |
 | `chromawave_replay captures/002_slide_glide.jsonl --device lumi` | **578** events, **562** of them carrying `press=` (16 notes + 562 channel-pressure messages) |
-| `chromawave_replay captures/034_orchid_bidir.jsonl --device orchid` | 18 events, every note-off `id >= 0` |
+| `chromawave_replay captures/034_orchid_bidir.jsonl --device orchid` | 18 events, 6 note-offs (`off`), every one `id >= 0` and none with `lift` (ADR 005) |
 
 ---
 

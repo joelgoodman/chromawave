@@ -125,7 +125,7 @@ Python tools (macOS CoreMIDI via `rtmidi`/`mido`, use the repo venv):
 | `test_core` | 45 checks, 0 failures |
 | `test_harmony` | 143 checks, 0 failures |
 | `test_json` | 82 checks, 0 failures |
-| `test_profile` | 195 checks, 0 failures |
+| `test_profile` | 222 checks, 0 failures |
 | engine `test_engine` | 231 checks, 0 failures |
 | engine `test_voices` | 84 checks, 0 failures |
 | engine `test_preset` | 133 checks, 0 failures |
@@ -135,7 +135,7 @@ Python tools (macOS CoreMIDI via `rtmidi`/`mido`, use the repo venv):
 | app `test_bridge` | 49 checks, 0 failures |
 | `chromawave_replay captures/029_cold_confirm.jsonl --device lumi` | 112 messages → 112 events |
 | `chromawave_replay captures/002_slide_glide.jsonl --device lumi` | 578 events, 562 with `press=` |
-| `chromawave_replay captures/034_orchid_bidir.jsonl --device orchid` | 18 events, every note-off `id >= 0` |
+| `chromawave_replay captures/034_orchid_bidir.jsonl --device orchid` | 18 events, 6 note-offs (`off`), every one `id >= 0` and none with `lift` (ADR 005) |
 
 - New protocol facts go into `docs/PROTOCOL.md` with the capture cited.
 
@@ -169,6 +169,8 @@ Non-obvious facts that shape the code:
 - **LUMI is 4D, not 5D**: no slide/timbre, `CC74` never sent. Press = channel pressure
   (`D0`); the poly-AT setting produces *no* pressure. Glide = per-note pitch bend through
   a 48-semitone range with **no RPN sent**, so range comes from the profile.
+- **Events carry their kind** (`NoteEvent::kind`: On / Update / Off, ADR 005). Never infer a
+  note-off from `lift`: `lift` is set only on devices that declare `NOTE_OFF_VELOCITY`.
 - **Note identity is keyed by (channel, pitch)**, not channel — Orchid sends multi-note
   chords on one channel, and a chord appears on both ch1 and ch3 (parts must not be merged).
 - Channel pressure and program change are **2-byte** messages; the replay parser once

@@ -246,10 +246,12 @@ int main(int argc, char** argv) {
     std::set<int> ids;
     for (const auto& n : noteRecs) {
         ids.insert(static_cast<int>(num(n, "id")));
-        if (n.get("pressure")) ++pressN;
+        const auto* k = n.get("kind");   // ADR 005
+        const std::string kind = k ? k->string : "";
+        if (kind == "off") ++offN;
+        else if (kind == "on") ++onN;
+        else if (n.get("pressure")) ++pressN;
         else if (n.get("bend")) ++bendN;
-        else if (n.get("lift")) ++offN;
-        else ++onN;
     }
     std::printf("canonical NoteEvents to the engine: %zu (on %d, off %d, pressure %d, bend %d), %zu distinct ids\n",
                 noteRecs.size(), onN, offN, pressN, bendN, ids.size());
@@ -278,7 +280,7 @@ int main(int argc, char** argv) {
         std::map<int, int> canonOfHost;   // host note_id -> canonical id, from the note-on order
         std::vector<int> onIds;
         for (const auto& n : noteRecs)
-            if (!n.get("pressure") && !n.get("bend") && !n.get("lift")) onIds.push_back(static_cast<int>(num(n, "id")));
+            if (const auto* k = n.get("kind"); k && k->string == "on") onIds.push_back(static_cast<int>(num(n, "id")));
         std::vector<int32_t> hostOnIds;
         for (const auto& t : timeline)
             if (t.ev.header.type == CLAP_EVENT_NOTE_ON) hostOnIds.push_back(t.ev.note.note_id);

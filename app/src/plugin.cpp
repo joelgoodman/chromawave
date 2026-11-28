@@ -283,8 +283,10 @@ struct Plugin final : Editor::Host {
                              static_cast<unsigned long long>(r.block), r.time, r.type, r.noteId, r.port, r.channel,
                              r.key, r.exprId, r.value, r.midi[0], r.midi[1], r.midi[2]);
             } else {
-                std::fprintf(f, "{\"dir\":\"note\",\"block\":%llu,\"time\":%u,\"id\":%d,\"pitch\":%.9g,\"velocity\":%.9g",
-                             static_cast<unsigned long long>(r.block), r.time, r.ne.id, r.ne.pitch, r.ne.velocity);
+                const char* kind = r.ne.kind == cw::NoteKind::Off ? "off"
+                                 : r.ne.kind == cw::NoteKind::Update ? "upd" : "on";   // ADR 005
+                std::fprintf(f, "{\"dir\":\"note\",\"kind\":\"%s\",\"block\":%llu,\"time\":%u,\"id\":%d,\"pitch\":%.9g,\"velocity\":%.9g",
+                             kind, static_cast<unsigned long long>(r.block), r.time, r.ne.id, r.ne.pitch, r.ne.velocity);
                 if (r.ne.pressure) std::fprintf(f, ",\"pressure\":%.9g", *r.ne.pressure);
                 if (r.ne.bendSemis) std::fprintf(f, ",\"bend\":%.9g", *r.ne.bendSemis);
                 if (r.ne.timbre) std::fprintf(f, ",\"timbre\":%.9g", *r.ne.timbre);

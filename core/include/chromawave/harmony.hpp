@@ -213,9 +213,11 @@ public:
     /// Feed one input event at a beat position. sink(const NoteEvent&, double beat).
     template <class Sink>
     void process(const NoteEvent& e, double beat, Sink&& sink) {
-        if (e.lift) { release(e, beat, sink); return; }
-        if (e.pressure || e.bendSemis || e.timbre) { update(e, beat, sink); return; }
-        start(e, beat, sink);
+        switch (e.kind) {   // ADR 005
+            case NoteKind::Off: release(e, beat, sink); return;
+            case NoteKind::Update: update(e, beat, sink); return;
+            case NoteKind::On: start(e, beat, sink); return;
+        }
     }
 
     /// Emit arpeggiator events with beat positions up to and including toBeat.
@@ -374,9 +376,9 @@ private:
     template <class Sink>
     void endArpNote(double beat, Sink& sink) {
         NoteEvent o;
+        o.kind = NoteKind::Off;  // no lift: nobody released a key (§1.4, ADR 005)
         o.id = arpNote_.id;
         o.pitch = arpNote_.pitch;
-        o.lift = 0.0f;           // §1.4
         o.part = arpNote_.part;
         o.role = arpNote_.role;
         sink(o, beat);
@@ -448,6 +450,7 @@ private:
         sink(o, beat);
         if (src.pressure || src.bendSemis || src.timbre) {   // §4.3: expression follows the key
             NoteEvent u = o;
+            u.kind = NoteKind::Update;
             u.pressure = src.pressure;
             u.bendSemis = src.bendSemis;
             u.timbre = src.timbre;

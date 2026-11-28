@@ -85,13 +85,13 @@ static NoteEvent noteOn(int id, double pitch, float velocity = 1.0f) {
     NoteEvent e; e.id = id; e.pitch = pitch; e.velocity = velocity; return e;
 }
 static NoteEvent noteOff(int id, double pitch, float lift = 0.5f) {
-    NoteEvent e; e.id = id; e.pitch = pitch; e.lift = lift; return e;
+    NoteEvent e; e.kind = NoteKind::Off; e.id = id; e.pitch = pitch; e.lift = lift; return e;
 }
 static NoteEvent pressure(int id, double pitch, float p) {
-    NoteEvent e; e.id = id; e.pitch = pitch; e.pressure = p; return e;
+    NoteEvent e; e.kind = NoteKind::Update; e.id = id; e.pitch = pitch; e.pressure = p; return e;
 }
 static NoteEvent bend(int id, double pitch, float semis) {
-    NoteEvent e; e.id = id; e.pitch = pitch; e.bendSemis = semis; return e;
+    NoteEvent e; e.kind = NoteKind::Update; e.id = id; e.pitch = pitch; e.bendSemis = semis; return e;
 }
 
 struct Rendered { std::vector<float> l, r; };
@@ -533,7 +533,7 @@ static void testSlideToResonance() {
     auto eng = engineFor(in);
     eng.setExpression(m);
     send(eng, noteOn(1, 60));
-    NoteEvent t; t.id = 1; t.pitch = 60; t.timbre = 0.5f;
+    NoteEvent t; t.kind = NoteKind::Update; t.id = 1; t.pitch = 60; t.timbre = 0.5f;
     send(eng, t);
     render(eng, kRamp);
     CHECK(near(only(eng).resonanceDb, 9.0));    // 3 + 12 * 0.5

@@ -46,20 +46,18 @@ struct Collect {
     void operator()(const NoteEvent& e, double beat) const { v->push_back({e, beat}); }
 };
 
-static bool isOff(const NoteEvent& e) { return e.lift.has_value(); }
-static bool isUpdate(const NoteEvent& e) {
-    return !isOff(e) && (e.pressure || e.bendSemis || e.timbre);
-}
-static bool isOn(const NoteEvent& e) { return !isOff(e) && !isUpdate(e); }
+static bool isOff(const NoteEvent& e) { return e.kind == NoteKind::Off; }        // ADR 005
+static bool isUpdate(const NoteEvent& e) { return e.kind == NoteKind::Update; }
+static bool isOn(const NoteEvent& e) { return e.kind == NoteKind::On; }
 
 static NoteEvent on(int id, double pitch, float vel = 0.8f, PartRole role = PartRole::Performance) {
     NoteEvent e; e.id = id; e.pitch = pitch; e.velocity = vel; e.role = role; return e;
 }
 static NoteEvent press(int id, double pitch, float p) {
-    NoteEvent e; e.id = id; e.pitch = pitch; e.pressure = p; return e;
+    NoteEvent e; e.kind = NoteKind::Update; e.id = id; e.pitch = pitch; e.pressure = p; return e;
 }
 static NoteEvent off(int id, double pitch, float lift) {
-    NoteEvent e; e.id = id; e.pitch = pitch; e.lift = lift; return e;
+    NoteEvent e; e.kind = NoteKind::Off; e.id = id; e.pitch = pitch; e.lift = lift; return e;
 }
 
 static std::vector<int> pitchesOf(const std::vector<Out>& v, bool (*pred)(const NoteEvent&)) {
@@ -184,7 +182,7 @@ static void testChordFanOut() {
     CHECK(ids.size() == 3 && ids[0] != ids[1] && ids[1] != ids[2] && ids[0] != ids[2]);
 
     v.clear();
-    NoteEvent b; b.id = 1; b.pitch = 60.0; b.bendSemis = 1.5f;
+    NoteEvent b; b.kind = NoteKind::Update; b.id = 1; b.pitch = 60.0; b.bendSemis = 1.5f;
     h.process(b, 0.0, Collect{&v});
     CHECK(v.size() == 3);
     for (std::size_t i = 0; i < v.size() && i < ids.size(); ++i) {
@@ -290,7 +288,7 @@ static void testArpUp() {
     CHECK((offBeats == std::vector<double>{0.375, 0.625, 0.875}));   // 1.125 not yet
     for (auto& o : v) {
         if (isOn(o.e)) CHECK(o.e.velocity == 0.7f);
-        if (isOff(o.e)) CHECK(o.e.lift == 0.0f);         // §1.4
+        if (isOff(o.e)) CHECK(!o.e.lift.has_value());    // §1.4: absent, not 0
     }
     // Every note-off matches the note-on before it.
     for (std::size_t i = 1; i < v.size(); i += 2) CHECK(v[i].e.id == v[i - 1].e.id);

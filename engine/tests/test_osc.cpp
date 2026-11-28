@@ -63,13 +63,13 @@ static NoteEvent noteOn(int id, double pitch, float velocity = 1.0f) {
     NoteEvent e; e.id = id; e.pitch = pitch; e.velocity = velocity; return e;
 }
 static NoteEvent noteOff(int id, double pitch, float lift = 0.5f) {
-    NoteEvent e; e.id = id; e.pitch = pitch; e.lift = lift; return e;
+    NoteEvent e; e.kind = NoteKind::Off; e.id = id; e.pitch = pitch; e.lift = lift; return e;
 }
 static NoteEvent bend(int id, double pitch, float semis) {
-    NoteEvent e; e.id = id; e.pitch = pitch; e.bendSemis = semis; return e;
+    NoteEvent e; e.kind = NoteKind::Update; e.id = id; e.pitch = pitch; e.bendSemis = semis; return e;
 }
 static NoteEvent pressure(int id, double pitch, float p) {
-    NoteEvent e; e.id = id; e.pitch = pitch; e.pressure = p; return e;
+    NoteEvent e; e.kind = NoteKind::Update; e.id = id; e.pitch = pitch; e.pressure = p; return e;
 }
 
 // amp_veltrack=0: velocity does not scale the level, so levels compare with the ideal waves.

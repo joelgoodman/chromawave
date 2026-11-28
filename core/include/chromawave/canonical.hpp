@@ -32,14 +32,20 @@ struct Midi3 {
     uint8_t d2 = 0;
 };
 
+/// What a NoteEvent is (ADR 005). Consumers switch on this; they never infer it from
+/// which optional fields are set.
+enum class NoteKind : uint8_t { On, Update, Off };
+
 struct NoteEvent {
+    NoteKind kind = NoteKind::On;    ///< ADR 005
     int id = -1;                     ///< stable per note instance
     double pitch = 0.0;              ///< includes bend, in MIDI note units
     float velocity = 0.0f;           ///< strike, 0..1
     std::optional<float> pressure;   ///< press, 0..1
     std::optional<float> bendSemis;  ///< per-note glide, semitones
     std::optional<float> timbre;     ///< slide, 0..1
-    std::optional<float> lift;       ///< release velocity, 0..1
+    std::optional<float> lift;       ///< release velocity, 0..1; only on Off, and only when
+                                     ///< the device declares NOTE_OFF_VELOCITY (ADR 005)
     uint8_t part = 0;
     PartRole role = PartRole::Performance;
 };

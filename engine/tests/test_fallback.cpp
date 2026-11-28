@@ -102,9 +102,9 @@ static sfz::Instrument tone(const std::string& opcodes) {
 }
 
 static NoteEvent noteOn(int id, double pitch) { NoteEvent e; e.id = id; e.pitch = pitch; e.velocity = 1.0f; return e; }
-static NoteEvent noteOff(int id, double pitch, float lift) { NoteEvent e; e.id = id; e.pitch = pitch; e.lift = lift; return e; }
-static NoteEvent pressure(int id, double pitch, float p) { NoteEvent e; e.id = id; e.pitch = pitch; e.pressure = p; return e; }
-static NoteEvent bend(int id, double pitch, float s) { NoteEvent e; e.id = id; e.pitch = pitch; e.bendSemis = s; return e; }
+static NoteEvent noteOff(int id, double pitch, float lift) { NoteEvent e; e.kind = NoteKind::Off; e.id = id; e.pitch = pitch; e.lift = lift; return e; }
+static NoteEvent pressure(int id, double pitch, float p) { NoteEvent e; e.kind = NoteKind::Update; e.id = id; e.pitch = pitch; e.pressure = p; return e; }
+static NoteEvent bend(int id, double pitch, float s) { NoteEvent e; e.kind = NoteKind::Update; e.id = id; e.pitch = pitch; e.bendSemis = s; return e; }
 
 // Renders past the 5 ms ramp (PRESET-FORMAT §7) so the voice state shows the target.
 static void settle(Engine& eng) {

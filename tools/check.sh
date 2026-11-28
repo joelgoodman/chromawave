@@ -21,7 +21,7 @@ BASELINES="
 core   test_core     45
 core   test_harmony  143
 core   test_json     82
-core   test_profile  195
+core   test_profile  222
 engine test_engine   231
 engine test_voices   84
 engine test_preset   133
@@ -103,13 +103,15 @@ else
 
     out="$(replay 034_orchid_bidir.jsonl orchid)"
     events="$(summary 034_orchid_bidir.jsonl orchid)"
-    offs="$(printf '%s\n' "$out" | grep -c 'lift=')"
-    bad_offs="$(printf '%s\n' "$out" | grep 'lift=' | grep -c 'id=-')"
-    # 6 note-offs in 034: without them "every note-off id >= 0" would pass vacuously.
-    if [ "$events" = '18 midi messages -> 18 canonical events' ] && [ "$offs" -eq 6 ] && [ "$bad_offs" -eq 0 ]; then
-        pass "034 orchid: 18 events, all 6 note-offs have id >= 0"
+    offs="$(printf '%s\n' "$out" | grep -c '^off ')"
+    bad_offs="$(printf '%s\n' "$out" | grep '^off ' | grep -c 'id=-')"
+    lifts="$(printf '%s\n' "$out" | grep -c 'lift=')"
+    # 6 note-offs in 034 (all 8n nn 00): without them "every note-off id >= 0" would pass
+    # vacuously. The Orchid declares lift NONE, so no event may carry lift (ADR 005).
+    if [ "$events" = '18 midi messages -> 18 canonical events' ] && [ "$offs" -eq 6 ] && [ "$bad_offs" -eq 0 ] && [ "$lifts" -eq 0 ]; then
+        pass "034 orchid: 18 events, all 6 note-offs have id >= 0, none with lift"
     else
-        fail "034 orchid: want 18 events / 6 note-offs / 0 negative ids, got '$events' / $offs / $bad_offs"
+        fail "034 orchid: want 18 events / 6 note-offs / 0 negative ids / 0 lift, got '$events' / $offs / $bad_offs / $lifts"
     fi
 fi
 

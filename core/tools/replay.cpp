@@ -151,7 +151,9 @@ int main(int argc, char** argv) {
         const uint8_t d2 = b.size() == 3 ? b[2] : 0;   // channel pressure is 2 bytes
         in.feed({b[0], b[1], d2}, [&](const chromawave::NoteEvent& e) {
             ++notes;
-            std::printf("id=%-3d pitch=%-6.2f vel=%.2f", e.id, e.pitch, e.velocity);
+            const char* kind = e.kind == chromawave::NoteKind::Off ? "off"
+                             : e.kind == chromawave::NoteKind::Update ? "upd" : "on";   // ADR 005
+            std::printf("%-3s id=%-3d pitch=%-6.2f vel=%.2f", kind, e.id, e.pitch, e.velocity);
             if (e.pressure) std::printf(" press=%.2f", *e.pressure);
             if (e.bendSemis) std::printf(" bend=%+.2f", *e.bendSemis);
             if (e.lift) std::printf(" lift=%.2f", *e.lift);

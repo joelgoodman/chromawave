@@ -122,10 +122,12 @@ int main(int argc, char** argv) {
             }
         } else {
             ids.insert(static_cast<int>(v.value->get("id")->number));
-            if (v.value->get("pressure")) ++pressN;
+            const auto* k = v.value->get("kind");   // ADR 005
+            const std::string kind = k ? k->string : "";
+            if (kind == "off") ++offN;
+            else if (kind == "on") ++onN;
+            else if (v.value->get("pressure")) ++pressN;
             else if (v.value->get("bend")) ++bendN;
-            else if (v.value->get("lift")) ++offN;
-            else ++onN;
         }
     }
     std::printf("capture: %zu channel messages\n", msgs.size());

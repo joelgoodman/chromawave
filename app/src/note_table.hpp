@@ -36,11 +36,11 @@ class NoteTable {
 public:
     // Real-time safe: fixed storage, no allocation.
     void apply(const NoteEvent& e) {
-        if (e.lift.has_value()) {                      // note-off
+        if (e.kind == NoteKind::Off) {                 // ADR 005
             for (auto& s : slots_) if (s.used && s.view.id == e.id) s.used = false;
             return;
         }
-        if (e.pressure || e.bendSemis || e.timbre) {   // per-note update
+        if (e.kind == NoteKind::Update) {
             for (auto& s : slots_) {
                 if (!s.used || s.view.id != e.id) continue;
                 if (e.pressure) s.view.pressure = e.pressure;

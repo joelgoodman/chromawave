@@ -202,6 +202,9 @@ static void testNeedsUserAction() {
 struct ReplayCount {
     std::size_t messages = 0, events = 0, withPress = 0, withBend = 0, chordRole = 0;
     std::size_t offs = 0, unpairedOffs = 0;   // events emitted for 8n / 9n-velocity-0 messages
+    // ADR 005: the kind comes from the message type in the capture bytes.
+    std::size_t kindMismatch = 0;             // event kind differs from what the bytes say
+    std::size_t offsWithLift = 0, liftMismatch = 0;   // lift present; lift != release byte / 127
 };
 
 static ReplayCount replay(const profile::Loaded& l, const char* capture, int* ch3Raw = nullptr) {
@@ -226,8 +229,16 @@ static ReplayCount replay(const profile::Loaded& l, const char* capture, int* ch
         ++c.messages;
         if (ch3Raw && (b[0] & 0x0F) == 2 && ((b[0] & 0xF0) == 0x90 || (b[0] & 0xF0) == 0x80)) ++*ch3Raw;
         const bool off = (b[0] & 0xF0) == 0x80 || ((b[0] & 0xF0) == 0x90 && b.size() == 3 && b[2] == 0);
+        const bool on = (b[0] & 0xF0) == 0x90 && b.size() == 3 && b[2] > 0;
+        const NoteKind want = off ? NoteKind::Off : on ? NoteKind::On : NoteKind::Update;
+        const int release = (b[0] & 0xF0) == 0x80 && b.size() == 3 ? b[2] : 0;
         in.feed({b[0], b[1], b.size() == 3 ? b[2] : std::uint8_t(0)}, [&](const NoteEvent& e) {
             ++c.events;
+            if (e.kind != want) ++c.kindMismatch;
+            if (off && e.lift) {
+                ++c.offsWithLift;
+                if (*e.lift != release / 127.0f) ++c.liftMismatch;
+            }
             if (off) { ++c.offs; if (e.id < 0) ++c.unpairedOffs; }
             if (e.pressure) ++c.withPress;
             if (e.bendSemis) ++c.withBend;
@@ -251,6 +262,32 @@ static void testReplayBaselines() {
     CHECK(ch3 > 0 && r034.chordRole == static_cast<std::size_t>(ch3));   // roles came from the file
     std::printf("replay: 029 %zu->%zu, 002 %zu press, 034 %zu chord-role of %d ch3 notes\n",
                 r029.messages, r029.events, r002.withPress, r034.chordRole, ch3);
+}
+
+// ADR 005: every event says what it is, and lift is present only where the profile
+// declares NOTE_OFF_VELOCITY. Expected counts come from the capture bytes:
+//   029: 55 note-offs, all 8n with velocity > 0 (RELEASE-READINESS §5).
+//   002: 8 x 8n.   034: 6 x 8n with velocity 0.
+static void testKindAndLift() {
+    auto lumi = load("roli-lumi-keys.json");
+    for (const char* cap : {"029_cold_confirm.jsonl", "002_slide_glide.jsonl", "005_studio_mode_bend_long.jsonl"}) {
+        auto r = replay(lumi, cap);
+        CHECK(r.kindMismatch == 0);
+        CHECK(r.offs > 0 && r.offsWithLift == r.offs);   // LUMI declares lift: every off carries it
+        CHECK(r.liftMismatch == 0);                       // and it is the release byte / 127
+    }
+    auto r029 = replay(lumi, "029_cold_confirm.jsonl");
+    CHECK(r029.offs == 55);
+    for (const char* prof : {"telepathic-orchid.json", "generic-midi.json"}) {
+        auto l = load(prof);
+        for (const char* cap : {"034_orchid_bidir.jsonl", "035_orchid_input_only.jsonl", "002_slide_glide.jsonl"}) {
+            auto r = replay(l, cap);
+            CHECK(r.kindMismatch == 0);
+            CHECK(r.offs > 0 && r.offsWithLift == 0);     // lift: NONE stays absent
+        }
+    }
+    auto r034 = replay(load("telepathic-orchid.json"), "034_orchid_bidir.jsonl");
+    CHECK(r034.offs == 6 && r034.unpairedOffs == 0);
 }
 
 // Replays through the generic profile. Expected counts are message counts read from the
@@ -418,6 +455,7 @@ int main() {
     testProfileDrivesArming();
     testNeedsUserAction();
     testReplayBaselines();
+    testKindAndLift();
     testGenericReplay();
     testRegistry();
     testValidation();

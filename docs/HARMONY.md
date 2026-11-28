@@ -21,16 +21,8 @@ Music theory used here (scale interval sets, stacking thirds) is standard and no
 
 ### 1.1 Kinds
 
-`NoteEvent` has no kind field. Harmony reads kinds the same way the engine does
-(`engine/include/chromawave/engine/engine.hpp`, from `core/include/chromawave/input.hpp`):
-
-| shape | kind |
-|---|---|
-| `lift` has a value | note-off |
-| `pressure`, `bendSemis` or `timbre` has a value | per-note update |
-| otherwise | note-on |
-
-Harmony writes the same shapes.
+Harmony dispatches on `NoteEvent::kind` (`On`, `Update`, `Off`; ADR 005) and sets the kind
+on everything it emits. It never infers a kind from which fields are set.
 
 ### 1.2 Ids
 
@@ -51,10 +43,9 @@ Pitch on output updates and note-offs is the output note's own pitch, not the in
 ### 1.4 Note-offs harmony makes up
 
 The arpeggiator ends notes at the end of their gate, when no key was released. Those
-note-offs carry `lift = 0`: the frozen `NoteEvent` marks note-offs by `lift` being set,
-and 0 is what `InputAdapter` already emits for a note-off without release velocity
-(`9n` velocity 0, `input.hpp`). An engine `lift` mapping therefore treats them as a soft
-release. A kind field would remove this, and needs an ADR (frozen header).
+note-offs are `kind = Off` with no `lift`: nobody released a key, so there is no release
+velocity to report (ADR 005; until then they carried `lift = 0` as a note-off marker). An
+engine `lift` mapping treats them as lift absent, so the preset's lift fallback applies.
 
 When a key is released and that ends its output notes directly (scale and chord stages),
 the output note-offs carry the key's real `lift`.

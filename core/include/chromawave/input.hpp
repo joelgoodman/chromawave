@@ -65,6 +65,7 @@ private:
         const int id = nextId_++;
         idAt(ch, pitch) = id;
         NoteEvent e;
+        e.kind = NoteKind::On;
         e.id = id;
         e.pitch = pitch;
         e.velocity = vel / 127.0f;
@@ -74,10 +75,13 @@ private:
 
     void noteOff(uint8_t ch, int pitch, int vel, const NoteSink& sink) {
         NoteEvent e;
+        e.kind = NoteKind::Off;
         e.id = idAt(ch, pitch);
         e.pitch = pitch;
         e.velocity = 0.0f;
-        e.lift = vel / 127.0f;
+        // Lift only where the device declares it (ADR 005): a release byte always exists
+        // in MIDI, but on other devices it means nothing.
+        if (p_.caps.lift == Lift::NoteOffVelocity) e.lift = vel / 127.0f;
         e.role = roleFor(ch);
         idAt(ch, pitch) = -1;
         sink(e);
@@ -88,6 +92,7 @@ private:
         const int id = idAt(ch, pitch);
         if (id < 0) return;                 // pressure for a note we never saw
         NoteEvent e;
+        e.kind = NoteKind::Update;
         e.id = id;
         e.pitch = pitch;
         e.pressure = value / 127.0f;
@@ -103,6 +108,7 @@ private:
             const int id = idAt(ch, pitch);
             if (id < 0) continue;
             NoteEvent e;
+            e.kind = NoteKind::Update;
             e.id = id;
             e.pitch = pitch;
             e.pressure = value / 127.0f;
@@ -117,6 +123,7 @@ private:
             const int id = idAt(ch, pitch);
             if (id < 0) continue;
             NoteEvent e;
+            e.kind = NoteKind::Update;
             e.id = id;
             e.pitch = pitch;
             e.bendSemis = (value14 - 8192) / 8192.0f * p_.bendRangeSemitones;

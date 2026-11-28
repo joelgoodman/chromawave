@@ -8,11 +8,9 @@
 // the audio thread. noteEvent() and render() never allocate or lock (checked by
 // test_voices, test_osc and test_character).
 //
-// NoteEvent kinds. The frozen NoteEvent has no explicit kind field; the core's
-// InputAdapter (core/include/chromawave/input.hpp) produces three shapes, read here as:
-//   lift has a value                         -> note-off
-//   pressure, bendSemis or timbre has value  -> per-note update
-//   otherwise, velocity > 0                  -> note-on
+// Events are dispatched on NoteEvent::kind (ADR 005). A note-off without lift (a
+// device that declares no lift) leaves the lift source absent, so the preset's lift
+// fallback applies (PRESET-FORMAT §6).
 #pragma once
 
 #include <algorithm>
@@ -115,9 +113,11 @@ public:
 
     void noteEvent(const NoteEvent& e) {
         if (!in_) return;
-        if (e.lift.has_value()) { noteOff(e); return; }
-        if (e.pressure || e.bendSemis || e.timbre) { update(e); return; }
-        if (e.velocity > 0.0f) noteOn(e);
+        switch (e.kind) {
+            case NoteKind::Off: noteOff(e); return;
+            case NoteKind::Update: update(e); return;
+            case NoteKind::On: if (e.velocity > 0.0f) noteOn(e); return;
+        }
     }
 
     void render(float* left, float* right, int frames) {
