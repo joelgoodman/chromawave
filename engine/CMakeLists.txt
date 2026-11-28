@@ -50,3 +50,9 @@ target_compile_definitions(test_fallback PRIVATE
     CAPTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../captures"
     PROFILES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../core/profiles")
 add_test(NAME fallback COMMAND test_fallback)
+
+add_executable(test_character tests/test_character.cpp)
+target_link_libraries(test_character PRIVATE chromawave_engine)
+target_compile_options(test_character PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_definitions(test_character PRIVATE CAPTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../captures")
+add_test(NAME character COMMAND test_character)

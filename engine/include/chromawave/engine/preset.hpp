@@ -1,5 +1,6 @@
 #pragma once
-// Preset reader, version 1: docs/PRESET-FORMAT.md, harmony block docs/HARMONY.md §6.
+// Preset reader, version 1: docs/PRESET-FORMAT.md, harmony block docs/HARMONY.md §6,
+// character block docs/CHARACTER.md.
 // Load-time only (allocates). Errors reject the preset; warnings report what was
 // skipped or ignored while the rest still loads (PRESET-FORMAT §4.2).
 //
@@ -9,6 +10,7 @@
 //    preset still loads (sound and expression are unaffected);
 //  * `quantize: true` without a `scale` is a warning (there is nothing to quantise to).
 
+#include <initializer_list>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -36,6 +38,7 @@ struct Preset {
     ExpressionMap expression;   // strike is always amp.velocity (§5)
     Fallbacks fallbacks;        // applied by preset::resolve (fallback.hpp, §6)
     harmony::Settings harmony;  // every stage off unless the block turns it on
+    Character character;        // clean unless the block says otherwise (CHARACTER.md)
 };
 
 struct Result {
@@ -62,6 +65,11 @@ inline constexpr TargetInfo kTargets[] = {
     {"amp.gain", Target::AmpGain, -12.0f},     {"pitch", Target::Pitch, 1.0f},
     {"filter.cutoff", Target::FilterCutoff, 2.0f}, {"filter.resonance", Target::FilterResonance, 6.0f},
     {"amp.release", Target::AmpRelease, 1.0f},
+    // Character targets (CHARACTER.md "Expression targets").
+    {"osc.drift", Target::OscDrift, 10.0f},           {"osc.pulse_width", Target::OscPulseWidth, 0.4f},
+    {"osc.unison_detune", Target::OscUnisonDetune, 20.0f}, {"osc.shape", Target::OscShape, 1.0f},
+    {"osc.sync", Target::OscSync, 12.0f},             {"osc.drive", Target::OscDrive, 1.0f},
+    {"osc.wave_position", Target::OscWavePosition, 1.0f},
 };
 
 // PRESET-FORMAT §5 "allowed sources".
@@ -72,6 +80,14 @@ inline bool allowed(std::string_view source, Target t) {
     case Target::AmpGain:
     case Target::FilterCutoff:
     case Target::FilterResonance: return source != "strike";
+    // Character targets read a 0-1 value, except osc.sync, which glide may also drive (ours).
+    case Target::OscSync: return source != "strike";
+    case Target::OscDrift:
+    case Target::OscPulseWidth:
+    case Target::OscUnisonDetune:
+    case Target::OscShape:
+    case Target::OscDrive:
+    case Target::OscWavePosition: return source != "strike" && source != "glide";
     case Target::None: return false;
     }
     return false;
@@ -98,7 +114,7 @@ public:
         if (!root.isObject()) { err("preset must be a JSON object"); return std::move(r_); }
         for (const auto& m : root.members)
             if (m.first != "format" && m.first != "version" && m.first != "meta" && m.first != "sound" &&
-                m.first != "expression" && m.first != "harmony")
+                m.first != "expression" && m.first != "harmony" && m.first != "character")
                 warn("unknown key " + m.first + " (ignored)");
 
         const json::Value* f = root.get("format");
@@ -112,6 +128,7 @@ public:
         sound(root.get("sound"));
         if (const json::Value* e = root.get("expression")) expression(*e);
         if (const json::Value* h = root.get("harmony")) harmonyBlock(*h);
+        if (const json::Value* c = root.get("character")) characterBlock(*c);
 
         if (r_.errors.empty()) r_.preset = std::move(p_);
         return std::move(r_);
@@ -290,6 +307,87 @@ private:
         for (const auto& kv : h.members)
             if (kv.first != "scale" && kv.first != "quantize" && kv.first != "chord" && kv.first != "arp")
                 warn("harmony." + kv.first + ": unknown key (ignored)");
+    }
+
+    // CHARACTER.md "Preset syntax". A value that is out of range or of the wrong type is
+    // reported and that setting stays clean; the rest of the block still applies (ours).
+    void characterBlock(const json::Value& c) {
+        if (!c.isObject()) { warn("character: must be an object (ignored)"); return; }
+        Character& ch = p_.character;
+        auto number = [&](const json::Value* v, const std::string& at, double lo, double hi, float& out) {
+            if (!v) return;
+            if (!v->isNumber() || v->number < lo || v->number > hi) {
+                warn("character." + at + ": a number " + range(lo, hi) + " (ignored)");
+                return;
+            }
+            out = static_cast<float>(v->number);
+        };
+        auto group = [&](const char* name, std::initializer_list<const char*> keys) -> const json::Value* {
+            const json::Value* g = c.get(name);
+            if (!g) return nullptr;
+            if (!g->isObject()) { warn(std::string("character.") + name + ": must be an object (ignored)"); return nullptr; }
+            for (const auto& kv : g->members) {
+                bool known = false;
+                for (const char* k : keys) known = known || kv.first == k;
+                if (!known) warn(std::string("character.") + name + "." + kv.first + ": unknown key (ignored)");
+            }
+            return g;
+        };
+
+        if (const json::Value* s = c.get("seed")) {
+            if (integral(s) && s->number >= 0 && s->number <= 4294967295.0) ch.seed = static_cast<std::uint32_t>(s->number);
+            else warn("character.seed: integer 0-4294967295 (ignored)");
+        }
+        if (const json::Value* g = group("start_phase", {"mode", "amount"})) {
+            if (const json::Value* m = g->get("mode")) {
+                if (m->isString() && m->string == "reset") ch.startPhase = StartPhase::Reset;
+                else if (m->isString() && m->string == "free") ch.startPhase = StartPhase::Free;
+                else if (m->isString() && m->string == "random") ch.startPhase = StartPhase::Random;
+                else warn("character.start_phase.mode: reset, free or random (ignored)");
+            }
+            number(g->get("amount"), "start_phase.amount", 0, 1, ch.startPhaseAmount);
+        }
+        if (const json::Value* g = group("drift", {"amount", "offset", "rate"})) {
+            number(g->get("amount"), "drift.amount", 0, 50, ch.driftCents);
+            number(g->get("offset"), "drift.offset", 0, 50, ch.driftOffsetCents);
+            number(g->get("rate"), "drift.rate", 0.01, 20, ch.driftRateHz);
+        }
+        number(c.get("pulse_width"), "pulse_width", 0.05, 0.95, ch.pulseWidth);
+        if (const json::Value* g = group("unison", {"voices", "detune", "spread"})) {
+            if (const json::Value* n = g->get("voices")) {
+                if (integral(n) && n->number >= 1 && n->number <= kMaxUnison) ch.unisonVoices = static_cast<int>(n->number);
+                else warn("character.unison.voices: integer 1-8 (ignored)");
+            }
+            number(g->get("detune"), "unison.detune", 0, 100, ch.unisonDetuneCents);
+            number(g->get("spread"), "unison.spread", 0, 1, ch.unisonSpread);
+        }
+        number(c.get("shape"), "shape", 0, 1, ch.shape);
+        number(c.get("sync"), "sync", 1, 16, ch.syncRatio);
+        number(c.get("drive"), "drive", 0, 1, ch.drive);
+        if (const json::Value* g = group("wavetable", {"table", "position"})) {
+            const json::Value* t = g->get("table");
+            if (t && t->isString() && t->string == "harmonic") ch.wavetable = Wavetable::Harmonic;
+            else if (t && t->isString() && t->string == "odd") ch.wavetable = Wavetable::Odd;
+            else warn("character.wavetable.table: harmonic or odd (wavetable off)");
+            number(g->get("position"), "wavetable.position", 0, 1, ch.wavePosition);
+        }
+        for (const auto& kv : c.members) {
+            static constexpr std::string_view known[] = {"seed", "start_phase", "drift", "pulse_width", "unison",
+                                                         "shape", "sync", "drive", "wavetable"};
+            bool ok = false;
+            for (auto k : known) ok = ok || kv.first == k;
+            if (!ok) warn("character." + kv.first + ": unknown key (ignored)");
+        }
+    }
+
+    static std::string range(double lo, double hi) {
+        auto f = [](double x) {
+            std::string s = std::to_string(x);
+            s.erase(s.find_last_not_of('0') + 1);
+            if (!s.empty() && s.back() == '.') s.pop_back();
+            return s;
+        };
+        return f(lo) + "-" + f(hi);
     }
 
     void arp(const json::Value* a) {
