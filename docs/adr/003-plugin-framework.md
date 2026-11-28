@@ -1,7 +1,7 @@
 # ADR 003 — app shell framework: CLAP-native plugin, wrapped to VST3 / AU / standalone
 
 Date: 2026-11-27
-Status: proposed (accept after the spike in "Acceptance gate" passes). Spike run 2026-11-27: rows 2–7 pass, row 1 not run (see "Spike results")
+Status: accepted (2026-11-27). Every row of the acceptance gate passes: rows 1–5 and 7 pass, row 6 is recorded (see "Spike results")
 
 ## Context
 
@@ -110,6 +110,7 @@ cmake --build app/build -j
 ctest --test-dir app/build --output-on-failure                       # test_bridge
 P=app/build/plugins
 app/build/clap_replay "$P/Chromawave Spike.clap" captures/002_slide_glide.jsonl --mode clap
+clap-validator validate "$P/Chromawave Spike.clap"                    # row 1; build of clap-validator below
 cmake --build app/build --target vst3_validator                       # builds Steinberg's validator
 app/build/validator-build/bin/Debug/validator -e "$P/Chromawave Spike.vst3"
 cp -R "$P/Chromawave Spike.component" ~/Library/Audio/Plug-Ins/Components/ && auval -v aumu CwSp Chrw
@@ -118,7 +119,7 @@ app/tools/standalone_gate.sh                                          # plays th
 
 | # | result | evidence |
 |---|---|---|
-| 1 | **not run** | `clap-validator` is a Rust program; this machine has no Rust toolchain, and installing one or running a downloaded binary was out of scope for the spike. In its place `app/tools/clap_replay.cpp` is a minimal host that loads the `.clap`, creates, activates and processes it (rows 5, 6). That is not clap-validator. To close the row: `cargo install --git https://github.com/free-audio/clap-validator` (or a release build), then `clap-validator validate "app/build/plugins/Chromawave Spike.clap"` |
+| 1 | **pass** | `clap-validator` 0.4.1 (tag `0.4.1`, commit `152b982`, the latest release; MIT, `LICENSE` and `Cargo.toml` read at that commit; a dev tool, not shipped), built with Homebrew's Rust (cargo 1.100.0) by `cargo install --git https://github.com/free-audio/clap-validator --tag 0.4.1 --root <dir outside the repo>`. `clap-validator validate "app/build/plugins/Chromawave Spike.clap"` runs all 44 tests it has (`clap-validator list tests`). First run: "44 tests run, 32 passed, 3 failed, 0 warnings, 9 skipped". The three failures were `state-reproducibility-basic`, `-binary` and `-buffered`: "After reloading the state, these parameter values changed without a rescan request" (Volume). Cause: `stLoad` in `app/src/plugin.cpp` set the volume without telling the host; CLAP `ext/params.h` ("Loading a preset") says to call `clap_host_params.rescan()` if anything changed. Fix: `stLoad` now calls `rescan(CLAP_PARAM_RESCAN_VALUES)`. After the fix: "44 tests run, 35 passed, 0 failed, 0 warnings, 9 skipped", exit code 0. Skipped, each because the plugin lacks an optional feature: `preset-discovery-crawl`, `-descriptor-consistency`, `-load` (no `clap.preset-discovery-factory/2`); `process-audio-double-out-of-place`, `-in-place` (no 64-bit audio); `process-audio-denormals` (no audio input ports, it is an instrument); `layout-audio-ports-activation`, `layout-audio-ports-config`, `layout-configurable-audio-ports` (those extensions are not implemented). clap-validator has no GUI tests. Re-checked after the fix, unchanged: `test_bridge`; `clap_replay` 002 / 005 in both modes (row 5 counts); VST3 `validator` 47/47 and `-e` 537/537; `vst3_replay` 002 / 005 in both modes; `auval` "AU VALIDATION SUCCEEDED" (installed for the run, removed after) and `au_replay` 002 / 005; `app/tools/standalone_gate.sh` (578 MIDI in, 8 on, 562 pressure, 8 off, peak 0.524); `tools/check.sh` |
 | 2 | **pass** | Steinberg `validator` built from the pinned SDK (clap-wrapper's `vst3_validator` target): default run "Result: 47 tests passed, 0 tests failed"; extensive run (`-e`) "Result: 537 tests passed, 0 tests failed" |
 | 3 | **pass** | `auval -v aumu CwSp Chrw` (AU Validation Tool 1.10.0): "AU VALIDATION SUCCEEDED", no FAIL or WARNING lines. The component was installed to `~/Library/Audio/Plug-Ins/Components` for the run and removed afterwards |
 | 4 | **pass** | Build config: clap-wrapper's macOS standalone uses CoreAudio/CoreMIDI, not RtAudio (`cmake/wrap_standalone.cmake`, `CLAP_WRAPPER_STANDALONE_RTAUDIO` OFF); `RTAUDIO_API_ASIO` is forced OFF; the binary links CoreAudio and CoreMIDI (`otool -L`) and contains no "asio" string. Run (`app/tools/standalone_gate.sh`): a virtual CoreMIDI source played capture 002 into the app, which binds every MIDI input by default; the plugin log shows flavor `standalone`, 578/578 MIDI messages received, 8 note-ons, 562 pressure updates, 8 note-offs to the engine, and output peak 0.524 from the app's audio callback. Not checked by ear |
@@ -181,7 +182,9 @@ app/tools/standalone_gate.sh                                          # plays th
 * The MIDI-path bend range (48) is a fixed spike value. Choosing it per connected
   controller (profile) is WP-4 follow-up work.
 
-Status stays **proposed** until row 1 is run.
+Row 1 was run on 2026-11-27 (above), so every gate row is met and the ADR is **accepted**. Row 1's first-run failures were a
+bug in our plugin's state code, not in CLAP or clap-wrapper, so they did not send the
+decision back to review. The hypothesis in Decision 3 held for CLAP (row 5).
 
 ## Consequences
 
