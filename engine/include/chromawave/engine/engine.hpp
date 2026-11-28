@@ -1,9 +1,12 @@
 // Sound engine (WP-11, ADR 002): voices driven by canonical NoteEvents. A voice's
 // source is a sample or an oscillator (SFZ built-in generators, SFZ-SUPPORT §5); both
-// share the envelope, filter, pitch and expression code below.
+// share the envelope, filter, pitch and expression code below. Oscillator voices can
+// carry character (WP-12, docs/CHARACTER.md, settings in character.hpp); with clean
+// settings they run the WP-11 oscillator unchanged.
 //
-// Threading: prepare() and setInstrument() allocate and must not run on the audio
-// thread. noteEvent() and render() never allocate or lock (checked by test_voices).
+// Threading: prepare(), setInstrument() and setCharacter() allocate and must not run on
+// the audio thread. noteEvent() and render() never allocate or lock (checked by
+// test_voices, test_osc and test_character).
 //
 // NoteEvent kinds. The frozen NoteEvent has no explicit kind field; the core's
 // InputAdapter (core/include/chromawave/input.hpp) produces three shapes, read here as:
@@ -19,12 +22,17 @@
 #include <vector>
 
 #include "chromawave/canonical.hpp"
+#include "chromawave/engine/character.hpp"
 #include "chromawave/engine/sfz.hpp"
 
 namespace chromawave::engine {
 
 // docs/PRESET-FORMAT.md §5.
-enum class Target { None, AmpGain, Pitch, FilterCutoff, FilterResonance, AmpRelease };
+enum class Target {
+    None, AmpGain, Pitch, FilterCutoff, FilterResonance, AmpRelease,
+    // Character targets (docs/CHARACTER.md): oscillator voices only.
+    OscDrift, OscPulseWidth, OscUnisonDetune, OscShape, OscSync, OscDrive, OscWavePosition
+};
 enum class Curve { Linear, Square, Sqrt };
 
 // Where a mapping reads its value (PRESET-FORMAT §6). PerNote reads the NoteEvent field;
@@ -61,6 +69,9 @@ struct VoiceState {
     float resonanceDb = 0.0f;
     float gainDb = 0.0f;            // expression gain on top of the region's volume
     float releaseSeconds = 0.0f;    // release time in use (after amp.release)
+    // Character values in use (smoothed, after expression); CHARACTER.md.
+    float driftCents = 0.0f, pulseWidth = 0.5f, unisonDetuneCents = 0.0f, shape = 0.0f,
+          syncRatio = 1.0f, drive = 0.0f, wavePosition = 0.0f;
 };
 
 class Engine {
@@ -68,6 +79,7 @@ public:
     // Allocates all voice storage. Not for the audio thread.
     void prepare(double sampleRate, int maxVoices) {
         rate_ = sampleRate;
+        clock_ = 0;
         voices_.assign(static_cast<std::size_t>(std::max(1, maxVoices)), Voice{});
         notes_.assign(kNoteSlots, NoteRecord{});
     }
@@ -77,6 +89,15 @@ public:
         in_ = in;
         for (auto& v : voices_) v.active = false;
         seqCounters_.assign(in ? in->regions.size() : 0, 0);
+    }
+
+    // Character settings (docs/CHARACTER.md). Builds a wavetable when one is named, so
+    // not for the audio thread; voices that are sounding stop, as for setInstrument.
+    void setCharacter(const Character& c) {
+        ch_ = c;
+        ch_.unisonVoices = std::clamp(ch_.unisonVoices, 1, kMaxUnison);
+        if (tables_.type() != c.wavetable) tables_.build(c.wavetable);
+        for (auto& v : voices_) v.active = false;
     }
 
     void setExpression(const ExpressionMap& m) {
@@ -111,6 +132,7 @@ public:
                 right[i] += r;
             }
         }
+        clock_ += static_cast<std::uint64_t>(std::max(frames, 0));
     }
 
     int activeVoices() const {
@@ -135,6 +157,13 @@ public:
             s.releaseSeconds = v->releaseSeconds;
             if (v->hasFilter) s.cutoffHz = static_cast<float>(v->cutoff.cur);
             s.resonanceDb = static_cast<float>(v->resonance.cur);
+            s.driftCents = static_cast<float>(v->drift.cur);
+            s.pulseWidth = static_cast<float>(v->pulseWidth.cur);
+            s.unisonDetuneCents = static_cast<float>(v->detune.cur);
+            s.shape = static_cast<float>(v->shape.cur);
+            s.syncRatio = static_cast<float>(syncRatio(*v));
+            s.drive = static_cast<float>(v->drive.cur);
+            s.wavePosition = static_cast<float>(v->wavePos.cur);
             out.push_back(s);
         }
         return out;
@@ -161,6 +190,18 @@ private:
         }
     };
     static constexpr std::size_t kNoteSlots = 256;
+
+    // One oscillator of a character voice; a voice has one per unison voice.
+    struct Osc {
+        double phase = 0.0;          // phase in cycles, [0, 1); the sync master
+        double slave = 0.0;          // sync slave phase
+        double post = 0.0;           // band-limiting residual owed to the next sample (sync)
+        double offset = 0.0;         // unison position, -1..1
+        double driftOffset = 0.0;    // fixed tuning offset, -1..1
+        double driftFrom = 0.0, driftTo = 0.0, driftPos = 0.0;   // wander, -1..1
+        double panL = 1.0, panR = 1.0;
+        character::Rng rng;
+    };
 
     struct Voice {
         bool active = false;
@@ -191,6 +232,18 @@ private:
         Ramp gainDb;                // expression gain, dB
         float gainLin = 1.0f;
         float s1[2] = {0, 0}, s2[2] = {0, 0};   // filter state per channel
+        // Character (CHARACTER.md): set at the note-on for generator voices.
+        bool character = false;
+        int oscCount = 1;
+        Osc osc[kMaxUnison];
+        Ramp drift;                 // wander amount, cents
+        Ramp pulseWidth;            // duty, 0.05-0.95
+        Ramp detune;                // unison detune, cents
+        Ramp shape;                 // 0-1
+        Ramp syncSemis;             // semitones added to the sync ratio
+        Ramp drive;                 // 0-1
+        Ramp wavePos;               // 0-1
+        double driveIn[2] = {0.0, 0.0};   // last drive input per channel
     };
 
     struct NoteRecord { int id = -1; double pitch = 0.0; int velocity = 0; };
@@ -240,6 +293,52 @@ private:
             v.panR = r.pan < 0.0f ? 1.0f + r.pan / 100.0f : 1.0f;
             v.filType = r.filType;
             retarget(v, true);
+            if (v.gen != sfz::Generator::None && (ch_.active() || mapsCharacter())) startCharacter(v);
+        }
+    }
+
+    bool mapsCharacter() const {
+        auto osc = [](Target t) { return t >= Target::OscDrift; };
+        return osc(map_.press.target) || osc(map_.glide.target) || osc(map_.slide.target) ||
+               osc(map_.lift.target);
+    }
+
+    // Unison layout, start phases and drift for a new character voice (CHARACTER.md).
+    void startCharacter(Voice& v) {
+        v.character = true;
+        v.oscCount = v.gen == sfz::Generator::Noise ? 1 : ch_.unisonVoices;
+        const double base = v.r->pitchKeycenter - 69 + semitoneShift(v);
+        for (int k = 0; k < v.oscCount; ++k) {
+            Osc& o = v.osc[k];
+            o = Osc{};
+            o.rng = character::Rng::seeded(ch_.seed, v.serial, k);
+            // Draw in a fixed order whatever is switched on, so one setting never moves
+            // another's random values.
+            const double phaseDraw = o.rng.unit();
+            o.driftOffset = o.rng.signedUnit();
+            o.driftFrom = o.rng.signedUnit();
+            o.driftTo = o.rng.signedUnit();
+            if (v.oscCount > 1) {
+                o.offset = 2.0 * k / (v.oscCount - 1) - 1.0;
+                const double p = ch_.unisonSpread * o.offset;   // balance law as for region pan
+                o.panL = p > 0.0 ? 1.0 - p : 1.0;
+                o.panR = p < 0.0 ? 1.0 + p : 1.0;
+            }
+            switch (ch_.startPhase) {
+                case StartPhase::Reset: break;
+                case StartPhase::Random:
+                    o.phase = std::clamp(static_cast<double>(ch_.startPhaseAmount), 0.0, 1.0) * phaseDraw;
+                    break;
+                case StartPhase::Free: {   // as if it had run since the engine started
+                    const double hz = 440.0 * std::pow(2.0, (base + oscCents(v, o) / 100.0) / 12.0);
+                    o.phase = std::fmod(static_cast<double>(clock_) * hz / rate_, 1.0);
+                    break;
+                }
+            }
+            if (o.phase >= 1.0) o.phase = 0.0;
+            o.slave = o.phase;   // a slave that has run in sync with its master
+            const double ratio = syncRatio(v);
+            if (ratio > 1.0) o.slave = std::fmod(o.phase * ratio, 1.0);
         }
     }
 
@@ -321,6 +420,8 @@ private:
         const sfz::Region& r = *v.r;
         const int frames = static_cast<int>(std::lround(0.005 * rate_));
         double octaves = 0.0, gain = 0.0, res = r.resonance;
+        double drift = ch_.driftCents, pw = ch_.pulseWidth, detune = ch_.unisonDetuneCents,
+               edge = ch_.shape, syncSemis = 0.0, drive = ch_.drive, wavePos = ch_.wavePosition;
         std::optional<float> baseHz;
         auto apply = [&](const Mapping& m, const std::optional<float>& value) {
             if (m.target == Target::FilterCutoff && m.baseHz && !baseHz) baseHz = m.baseHz;
@@ -330,6 +431,13 @@ private:
                 case Target::FilterCutoff: octaves += m.amount * x; break;
                 case Target::AmpGain: gain += m.amount * x; break;
                 case Target::FilterResonance: res += m.amount * x; break;
+                case Target::OscDrift: drift += m.amount * x; break;
+                case Target::OscPulseWidth: pw += m.amount * x; break;
+                case Target::OscUnisonDetune: detune += m.amount * x; break;
+                case Target::OscShape: edge += m.amount * x; break;
+                case Target::OscSync: syncSemis += m.amount * x; break;
+                case Target::OscDrive: drive += m.amount * x; break;
+                case Target::OscWavePosition: wavePos += m.amount * x; break;
                 default: break;
             }
         };
@@ -346,13 +454,24 @@ private:
         const double glide = (map_.glide.target == Target::Pitch && bendIn)
                                  ? static_cast<double>(map_.glide.amount) * *bendIn
                                  : 0.0;
+        // Glide can drive the sync ratio instead of the pitch: x is the bend (CHARACTER.md §6).
+        if (map_.glide.target == Target::OscSync && bendIn)
+            syncSemis += static_cast<double>(map_.glide.amount) * *bendIn;
         gain = std::min(gain, 24.0);
         res = std::clamp(res, 0.0, 40.0);
-        if (immediate) {
-            v.glide.jump(glide); v.cutoff.jump(cutoff); v.resonance.jump(res); v.gainDb.jump(gain);
-        } else {
-            v.glide.to(glide, frames); v.cutoff.to(cutoff, frames);
-            v.resonance.to(res, frames); v.gainDb.to(gain, frames);
+        drift = std::clamp(drift, 0.0, 50.0);
+        pw = std::clamp(pw, 0.05, 0.95);
+        detune = std::clamp(detune, 0.0, 100.0);
+        edge = std::clamp(edge, 0.0, 1.0);
+        syncSemis = std::clamp(syncSemis, -48.0, 48.0);
+        drive = std::clamp(drive, 0.0, 1.0);
+        wavePos = std::clamp(wavePos, 0.0, 1.0);
+        Ramp* ramps[] = {&v.glide, &v.cutoff, &v.resonance, &v.gainDb, &v.drift, &v.pulseWidth,
+                         &v.detune, &v.shape, &v.syncSemis, &v.drive, &v.wavePos};
+        const double values[] = {glide, cutoff, res, gain, drift, pw, detune, edge, syncSemis, drive, wavePos};
+        for (std::size_t i = 0; i < std::size(values); ++i) {
+            if (immediate) ramps[i]->jump(values[i]);
+            else ramps[i]->to(values[i], frames);
         }
         v.gainLin = static_cast<float>(std::pow(10.0, v.gainDb.cur / 20.0));
     }
@@ -448,7 +567,9 @@ private:
 
         // Read the source, filter, apply gain and pan.
         float l = 0.0f, rr = 0.0f;
-        if (v.gen != sfz::Generator::None) {
+        if (v.character) {
+            characterOscillator(v, l, rr);
+        } else if (v.gen != sfz::Generator::None) {
             l = rr = oscillator(v);
         } else {
             l = read(*v.s, v.pos, 0);
@@ -524,6 +645,247 @@ private:
         return static_cast<float>(y);
     }
 
+    // --- character oscillator (WP-12, docs/CHARACTER.md) -------------------------------
+
+    // Sync ratio in use: the preset's ratio times 2^(semitones from expression / 12).
+    double syncRatio(const Voice& v) const {
+        return std::clamp(static_cast<double>(ch_.syncRatio) * std::pow(2.0, v.syncSemis.cur / 12.0), 1.0, 16.0);
+    }
+
+    // Cents this oscillator sits away from the note: unison detune, fixed drift offset,
+    // and the wander (smoothstep between random points, CHARACTER.md §2).
+    double oscCents(const Voice& v, const Osc& o) const {
+        const double x = o.driftPos;
+        const double w = o.driftFrom + (o.driftTo - o.driftFrom) * (x * x * (3.0 - 2.0 * x));
+        return v.detune.cur * o.offset + static_cast<double>(ch_.driftOffsetCents) * o.driftOffset +
+               v.drift.cur * w;
+    }
+
+    void advanceWander(Osc& o) const {
+        o.driftPos += std::clamp(static_cast<double>(ch_.driftRateHz), 0.01, 20.0) / rate_;
+        if (o.driftPos >= 1.0) {
+            o.driftPos -= 1.0;
+            o.driftFrom = o.driftTo;
+            o.driftTo = o.rng.signedUnit();
+        }
+    }
+
+    // Edge softening (CHARACTER.md §5): a saw's falling edge takes d = shape / 2 of a
+    // cycle; each square edge takes d = shape * min(w, 1 - w), centred on the clean edge.
+    static double sawEdge(double shape) { return 0.5 * shape; }
+    static double squareEdge(double shape, double w) { return shape * std::min(w, 1.0 - w); }
+    static double wrap(double t) { return t < 0.0 ? t + 1.0 : (t >= 1.0 ? t - 1.0 : t); }
+
+    // Band-limited value at phase t (one oscillator, no sync). At width 0.5 and shape 0
+    // these are the clean oscillator's expressions exactly.
+    double waveAt(sfz::Generator g, double t, double dt, double w, double shape, double pos) const {
+        using G = sfz::Generator;
+        if (!tables_.empty()) return tables_.value(t, dt, pos);
+        switch (g) {
+            case G::Sine: return std::sin(2.0 * 3.14159265358979323846 * t);
+            case G::Saw: {
+                if (shape <= 0.0) return 2.0 * t - 1.0 - polyBlep(t, dt);
+                const double d = sawEdge(shape), top = 1.0 - d;
+                const double y = t < top ? -1.0 + 2.0 * t / top : 1.0 - 2.0 * (t - top) / d;
+                // Corners at 0 (slope up by 2/(d(1-d)) per cycle) and at 1 - d (down by as much).
+                return y + dt / (d * top) * (polyBlamp(t, dt) - polyBlamp(wrap(t - top), dt));
+            }
+            case G::Square: {
+                if (shape <= 0.0) {
+                    const double half = t < w ? t + (1.0 - w) : t - w;   // phase of the falling edge
+                    return (t < w ? 1.0 : -1.0) + polyBlep(t, dt) - polyBlep(half, dt);
+                }
+                const double d = squareEdge(shape, w);
+                const double u = wrap(t + 0.5 * d);   // u = 0 where the rising edge starts
+                double y;
+                if (u < d) y = -1.0 + 2.0 * u / d;
+                else if (u < w) y = 1.0;
+                else if (u < w + d) y = 1.0 - 2.0 * (u - w) / d;
+                else y = -1.0;
+                return y + dt / d * (polyBlamp(u, dt) - polyBlamp(wrap(u - d), dt) -
+                                     polyBlamp(wrap(u - w), dt) + polyBlamp(wrap(u - w - d), dt));
+            }
+            case G::Triangle: {
+                const double half = t < 0.5 ? t + 0.5 : t - 0.5;
+                return (t < 0.5 ? 4.0 * t - 1.0 : 3.0 - 4.0 * t) +
+                       4.0 * dt * (polyBlamp(t, dt) - polyBlamp(half, dt));
+            }
+            default: return 0.0;
+        }
+    }
+
+    // Unfiltered value and slope (per cycle) at phase t, right-continuous: at an edge it
+    // is the value after the edge. For the sync slave.
+    double naiveAt(sfz::Generator g, double t, double dt, double w, double shape, double pos,
+                   double& slope) const {
+        using G = sfz::Generator;
+        if (!tables_.empty()) return tables_.value(t, dt, pos, &slope);
+        switch (g) {
+            case G::Sine:
+                slope = 2.0 * 3.14159265358979323846 * std::cos(2.0 * 3.14159265358979323846 * t);
+                return std::sin(2.0 * 3.14159265358979323846 * t);
+            case G::Saw: {
+                if (shape <= 0.0) { slope = 2.0; return 2.0 * t - 1.0; }
+                const double d = sawEdge(shape), top = 1.0 - d;
+                if (t < top) { slope = 2.0 / top; return -1.0 + 2.0 * t / top; }
+                slope = -2.0 / d;
+                return 1.0 - 2.0 * (t - top) / d;
+            }
+            case G::Square: {
+                slope = 0.0;
+                if (shape <= 0.0) return t < w ? 1.0 : -1.0;
+                const double d = squareEdge(shape, w);
+                const double u = wrap(t + 0.5 * d);
+                if (u < d) { slope = 2.0 / d; return -1.0 + 2.0 * u / d; }
+                if (u < w) return 1.0;
+                if (u < w + d) { slope = -2.0 / d; return 1.0 - 2.0 * (u - w) / d; }
+                return -1.0;
+            }
+            case G::Triangle:
+                slope = t < 0.5 ? 4.0 : -4.0;
+                return t < 0.5 ? 4.0 * t - 1.0 : 3.0 - 4.0 * t;
+            default: slope = 0.0; return 0.0;
+        }
+    }
+
+    // A waveform's edges and corners: phase, jump in value, jump in slope per cycle.
+    struct Feature { double at, jump, kink; };
+    int featuresOf(sfz::Generator g, double w, double shape, Feature* f) const {
+        using G = sfz::Generator;
+        if (!tables_.empty()) return 0;
+        switch (g) {
+            case G::Saw: {
+                if (shape <= 0.0) { f[0] = {0.0, -2.0, 0.0}; return 1; }
+                const double d = sawEdge(shape), k = 2.0 / (d * (1.0 - d));
+                f[0] = {0.0, 0.0, k}; f[1] = {1.0 - d, 0.0, -k};
+                return 2;
+            }
+            case G::Square: {
+                if (shape <= 0.0) { f[0] = {0.0, 2.0, 0.0}; f[1] = {w, -2.0, 0.0}; return 2; }
+                const double d = squareEdge(shape, w), k = 2.0 / d;
+                f[0] = {wrap(-0.5 * d), 0.0, k}; f[1] = {0.5 * d, 0.0, -k};
+                f[2] = {w - 0.5 * d, 0.0, -k}; f[3] = {w + 0.5 * d, 0.0, k};
+                return 4;
+            }
+            case G::Triangle: f[0] = {0.0, 0.0, 8.0}; f[1] = {0.5, 0.0, -8.0}; return 2;
+            default: return 0;
+        }
+    }
+
+    // One sample of a hard-synced slave (CHARACTER.md §6). Every discontinuity between
+    // this sample and the next (the slave's own edges and the reset at the master's
+    // wrap) gets the two-sample PolyBLEP / PolyBLAMP residual, split between this sample
+    // and the next (o.post), at its exact fractional position.
+    double syncSample(sfz::Generator g, Osc& o, double dtm, double ratio, double w, double shape,
+                      double pos) const {
+        const double dts = std::min(dtm * ratio, 0.5);
+        double slope = 0.0;
+        double y = naiveAt(g, o.slave, dts, w, shape, pos, slope) + o.post;
+        o.post = 0.0;
+        auto event = [&](double a, double jump, double kink) {   // a: fraction of the sample to the event
+            const double b = 1.0 - a, s = kink * dts;
+            y += 0.5 * jump * b * b + 0.5 * s * b * b * b / 3.0;
+            o.post += -0.5 * jump * a * a + 0.5 * s * a * a * a / 3.0;
+        };
+        Feature f[4];
+        const int nf = featuresOf(g, w, shape, f);
+        // Features the slave crosses moving `span` cycles from phase s0, starting at fraction a0.
+        auto cross = [&](double s0, double span, double a0) {
+            for (int i = 0; i < nf; ++i) {
+                double dist = f[i].at - s0;
+                if (dist < 0.0) dist += 1.0;
+                if (dist > 0.0 && dist <= span) event(a0 + dist / dts, f[i].jump, f[i].kink);
+            }
+        };
+        const double toWrap = (1.0 - o.phase) / dtm;   // fraction of a sample until the master wraps
+        if (toWrap <= 1.0) {
+            cross(o.slave, toWrap * dts, 0.0);
+            double before = o.slave + toWrap * dts;
+            before -= std::floor(before);
+            double sb = 0.0, s0 = 0.0;
+            const double vb = naiveAt(g, before, dts, w, shape, pos, sb);
+            const double v0 = naiveAt(g, 0.0, dts, w, shape, pos, s0);
+            event(toWrap, v0 - vb, s0 - sb);
+            const double after = (1.0 - toWrap) * dts;
+            cross(0.0, after, toWrap);
+            o.slave = after - std::floor(after);
+            o.phase += dtm - 1.0;
+            if (o.phase < 0.0) o.phase = 0.0;
+        } else {
+            cross(o.slave, dts, 0.0);
+            o.slave += dts;
+            o.slave -= std::floor(o.slave);
+            o.phase += dtm;
+        }
+        return y;
+    }
+
+    // Drive (CHARACTER.md §7): f(x) = tanh(k x) / tanh(k), k = 10 * drive, with
+    // first-order antiderivative anti-aliasing (Parker, Zavalishin & Le Bihan, "Reducing
+    // the aliasing of nonlinear waveshaping using continuous-time convolution", DAFx-16):
+    // the output is f averaged along the line from the previous input to this one,
+    // (F(x1) - F(x0)) / (x1 - x0) with F(x) = log(cosh(k x)) / (k tanh(k)). That average
+    // stays within +-1; it also delays by half a sample, as averaging does.
+    static double logCosh(double z) {
+        z = std::fabs(z);
+        if (z < 1e-2) { const double z2 = z * z; return z2 * (0.5 + z2 * (-1.0 / 12.0 + z2 / 45.0)); }
+        return z + std::log1p(std::exp(-2.0 * z)) - 0.6931471805599453;
+    }
+    static double driven(double k, double x1, double& x0) {
+        const double n = 1.0 / std::tanh(k);
+        const double dx = x1 - x0;
+        const double y = std::fabs(dx) > 1e-6 ? (logCosh(k * x1) - logCosh(k * x0)) * n / (k * dx)
+                                              : std::tanh(k * 0.5 * (x0 + x1)) * n;
+        x0 = x1;
+        return y;
+    }
+
+    // A character voice's source (CHARACTER.md): unison oscillators with drift, pulse
+    // width, shape, sync or a wavetable, mixed at 1/sqrt(N) and spread, then driven.
+    void characterOscillator(Voice& v, float& outL, float& outR) {
+        Ramp* ramps[] = {&v.drift, &v.pulseWidth, &v.detune, &v.shape, &v.syncSemis, &v.drive, &v.wavePos};
+        for (Ramp* r : ramps) r->advance();
+        double l = 0.0, r = 0.0;
+        if (v.gen == sfz::Generator::Noise) {
+            l = r = oscillator(v);
+        } else {
+            const double base = v.r->pitchKeycenter - 69 + semitoneShift(v);
+            const double w = v.pulseWidth.cur, shape = v.shape.cur, pos = v.wavePos.cur;
+            const double ratio = syncRatio(v);
+            for (int k = 0; k < v.oscCount; ++k) {
+                Osc& o = v.osc[k];
+                const double hz = 440.0 * std::pow(2.0, (base + oscCents(v, o) / 100.0) / 12.0);
+                const double dt = std::min(hz / rate_, 0.5);
+                double y;
+                if (ratio > 1.0) {
+                    y = syncSample(v.gen, o, dt, ratio, w, shape, pos);
+                } else {
+                    y = waveAt(v.gen, o.phase, dt, w, shape, pos);
+                    if (o.post != 0.0) { y += o.post; o.post = 0.0; }   // left over from sync
+                    o.phase += dt;
+                    if (o.phase >= 1.0) o.phase -= 1.0;
+                    o.slave = o.phase;
+                }
+                advanceWander(o);
+                if (k == 0) { l = y * o.panL; r = y * o.panR; }
+                else { l += y * o.panL; r += y * o.panR; }
+            }
+            if (v.oscCount > 1) {
+                const double g = 1.0 / std::sqrt(static_cast<double>(v.oscCount));
+                l *= g; r *= g;
+            }
+        }
+        if (v.drive.cur > 0.0) {
+            const double k = 10.0 * v.drive.cur;
+            l = driven(k, l, v.driveIn[0]);
+            r = driven(k, r, v.driveIn[1]);
+        } else {
+            v.driveIn[0] = l; v.driveIn[1] = r;
+        }
+        outL = static_cast<float>(l);
+        outR = static_cast<float>(r);
+    }
+
     // Pitch shift relative to the sample's root, in semitones (SFZ-SUPPORT §3).
     static double semitoneShift(const Voice& v) {
         const sfz::Region& r = *v.r;
@@ -540,6 +902,9 @@ private:
     std::vector<int> seqCounters_;
     std::uint64_t serial_ = 0;
     std::uint64_t noteCursor_ = 0;
+    Character ch_;
+    character::Tables tables_;
+    std::uint64_t clock_ = 0;      // frames rendered since prepare(): free-running start phase
 };
 
 }  // namespace chromawave::engine

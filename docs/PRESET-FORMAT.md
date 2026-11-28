@@ -7,8 +7,10 @@ The reader and validator are `chromawave::engine::preset::parse`
 (`engine/include/chromawave/engine/preset.hpp`, tests in `engine/tests/test_preset.cpp`,
 which load §1's example straight from this file). Fallbacks (§6) are applied by
 `chromawave::engine::preset::resolve` (`engine/include/chromawave/engine/fallback.hpp`,
-tests in `engine/tests/test_fallback.cpp`). Not implemented yet: saving (so unknown keys
-are reported but not yet kept).
+tests in `engine/tests/test_fallback.cpp`). The `character` block (§10) and its `osc.*`
+targets are read by the same reader and played by `Engine::setCharacter`
+([CHARACTER.md](CHARACTER.md), tests in `engine/tests/test_character.cpp`). Not implemented
+yet: saving (so unknown keys are reported but not yet kept).
 
 A preset is a small JSON document. It names a sound and says how the player's per-note
 expression shapes that sound. It never mentions a device or MIDI. Expression sources
@@ -54,6 +56,7 @@ wins; the differences are listed in §9.
 | `sound` | object | yes | exactly one sound kind: `{ "sfz": "<path>" }` today. A synth kind is added later without changing `expression` or `harmony` (ADR 002) |
 | `expression` | object | no | §4. If missing, the defaults in §4.3 apply |
 | `harmony` | object | no | scale, quantise, chord and arp settings: [HARMONY.md](HARMONY.md) §6 (WP-8) |
+| `character` | object | no | oscillator character: start phase, drift, pulse width, unison, shape, sync, drive, wavetable (§10, [CHARACTER.md](CHARACTER.md), WP-12). If missing, every setting is clean |
 
 General rules (ADR 001):
 
@@ -120,6 +123,17 @@ sits on top of the sound's own value, called the **base**.
 | `filter.cutoff` | any but `strike` | cutoff = base_cutoff · 2^(amount · x), where base_cutoff is the sound's `cutoff`, or `base_hz` if the sound has none | octaves · 2 |
 | `filter.resonance` | any but `strike` | resonance = base + amount · x, clamped to 0–40 dB | dB · 6 |
 | `amp.release` | `lift` | release time = base · 2^(amount · (2x − 1)): a soft release (x = 0) halves it at amount 1, and a fast one (x = 1) doubles it | octaves · 1 |
+| `osc.drift` | `press`, `slide`, `lift` | drift wander = base + amount · x, clamped 0–50 cents | cents · 10 |
+| `osc.pulse_width` | `press`, `slide`, `lift` | square duty = base + amount · x, clamped 0.05–0.95 | fraction · 0.4 |
+| `osc.unison_detune` | `press`, `slide`, `lift` | unison detune = base + amount · x, clamped 0–100 cents | cents · 20 |
+| `osc.shape` | `press`, `slide`, `lift` | edge shape = base + amount · x, clamped 0–1 | — · 1 |
+| `osc.sync` | any but `strike` | sync ratio = base · 2^(amount · x / 12), clamped 1–16. With `glide`, x is the bend and the pitch does not bend | semitones · 12 |
+| `osc.drive` | `press`, `slide`, `lift` | drive = base + amount · x, clamped 0–1 | — · 1 |
+| `osc.wave_position` | `press`, `slide`, `lift` | wavetable position = base + amount · x, clamped 0–1 | — · 1 |
+
+The `osc.*` targets shape the oscillator (SFZ generators); their base is the preset's
+`character` setting (§10) and their definitions are in [CHARACTER.md](CHARACTER.md). On a
+sample sound they have no effect.
 
 If the sound has no filter and the mapping has no `base_hz`, a `filter.*` mapping has no
 effect. This is reported when the preset loads, not when it plays.
@@ -187,3 +201,45 @@ stated licence; non-commercial content is never bundled (ADR 002 rule 6).
 | `glide.range_semitones` | `glide.amount` (multiplier) | bend range belongs to the device profile (CLAUDE.md: LUMI sends no RPN), so a preset scales the bend rather than redefining its range |
 | `release.time` | `amp.release` | consistent `group.parameter` names |
 | no `base_hz` | `base_hz` on `filter.cutoff` | sample instruments often have no filter, and "pressure opens the filter" still has to work |
+
+## 10. `character`
+
+Oscillator character (WP-12). Each key, its range, default and meaning are specified in
+[CHARACTER.md](CHARACTER.md); every default is the clean oscillator, so a preset without
+this block sounds as before. It applies to oscillator sounds (SFZ built-in generators); sample
+voices are unaffected. A value out of range or of the wrong type, or an unknown key, is a
+warning, and that setting stays clean **(ours)**.
+
+| key | type | range · default |
+|---|---|---|
+| `seed` | integer | 0–4294967295 · 0 |
+| `start_phase` | `{ "mode": "reset" \| "free" \| "random", "amount": 0–1 }` | `reset`, amount 1 |
+| `drift` | `{ "amount": cents, "offset": cents, "rate": Hz }` | 0–50 · 0, 0–50 · 0, 0.01–20 · 0.5 |
+| `pulse_width` | number | 0.05–0.95 · 0.5 |
+| `unison` | `{ "voices": integer, "detune": cents, "spread": 0–1 }` | 1–8 · 1, 0–100 · 0, 0–1 · 0 |
+| `shape` | number | 0–1 · 0 |
+| `sync` | number (ratio) | 1–16 · 1 |
+| `drive` | number | 0–1 · 0 |
+| `wavetable` | `{ "table": "harmonic" \| "odd", "position": 0–1 }` | none, position 0 |
+
+Example (read by `test_preset`): two drifting, spread oscillators reading the built-in
+`harmonic` table, pressure sweeping its position and slide widening the detune.
+
+```json
+{
+  "format": "chromawave-preset",
+  "version": 1,
+  "meta": { "name": "Wide Table", "license": "CC0-1.0" },
+  "sound": { "sfz": "sounds/osc/sine.sfz" },
+  "character": {
+    "start_phase": { "mode": "free" },
+    "drift": { "amount": 2, "rate": 0.3 },
+    "unison": { "voices": 2, "detune": 7, "spread": 0.8 },
+    "wavetable": { "table": "harmonic", "position": 0.2 }
+  },
+  "expression": {
+    "press": { "target": "osc.wave_position", "amount": 0.6, "fallback": "mod_wheel" },
+    "slide": { "target": "osc.unison_detune", "amount": 20 }
+  }
+}
+```
