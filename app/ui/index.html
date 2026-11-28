@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chromawave</title>
+<!-- ADR 004 spike UI. Plain HTML/CSS/JS, no libraries, no remote content. It talks to the
+     plugin only through window.cw_post (bridge.hpp schema v1) and window.cwReceive. -->
+<style>
+  :root { color-scheme: light dark; --bg: #f4f2ee; --fg: #1d1d1f; --muted: #6b6b70; --bar: #3b7dd8; --track: #d9d6cf; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #1b1c1f; --fg: #ececef; --muted: #9a9aa2; --bar: #6ea8ff; --track: #33353a; } }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg);
+               font: 14px/1.4 -apple-system, system-ui, sans-serif; }
+  main { padding: 16px 20px; }
+  h1 { font-size: 16px; margin: 0 0 12px; }
+  .row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  label { min-width: 64px; }
+  input[type=range] { flex: 1; }
+  output { min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
+  h2 { font-size: 13px; margin: 0 0 6px; color: var(--muted); font-weight: 600; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: 64px 1fr 96px; align-items: center; gap: 10px; padding: 3px 0; }
+  meter { width: 100%; height: 12px; }
+  .na { color: var(--muted); font-style: italic; }
+  .empty { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Chromawave</h1>
+  <div class="row">
+    <label for="volume">Volume</label>
+    <input id="volume" type="range" min="-60" max="6" step="0.5" value="-6" aria-describedby="volume-out">
+    <output id="volume-out" for="volume">-6.0 dB</output>
+  </div>
+  <section aria-labelledby="notes-h">
+    <h2 id="notes-h">Held notes</h2>
+    <ul id="notes"><li class="empty">No notes</li></ul>
+  </section>
+</main>
+<script>
+"use strict";
+const NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const noteName = p => NAMES[((Math.round(p) % 12) + 12) % 12] + (Math.floor(Math.round(p) / 12) - 1);
+
+// Counters the gate tools read back (ADR 004 row 4).
+window.cwStats = { received: 0, lastSeq: -1, maxNotes: 0, withPressure: 0, withoutPressure: 0, rendered: 0 };
+
+function send(msg) {
+  if (!window.cw_post) return Promise.resolve(null);
+  return window.cw_post(JSON.stringify(msg)).then(t => { const m = JSON.parse(t); cwReceive(m); return m; });
+}
+
+const vol = document.getElementById("volume");
+const volOut = document.getElementById("volume-out");
+function showVolume(v) { vol.value = v; volOut.value = Number(v).toFixed(1) + " dB"; }
+vol.addEventListener("input", () => {
+  volOut.value = Number(vol.value).toFixed(1) + " dB";
+  send({ v: 1, type: "param.set", id: "volume", value: Number(vol.value) });
+});
+
+const list = document.getElementById("notes");
+function renderNotes(notes) {
+  window.cwStats.rendered++;
+  if (!notes.length) { list.innerHTML = '<li class="empty">No notes</li>'; return; }
+  list.replaceChildren(...notes.map(n => {
+    const li = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = noteName(n.pitch);
+    const press = document.createElement("span");
+    if (n.pressure === undefined) {           // absent: this controller sent no pressure yet
+      press.className = "na"; press.textContent = "pressure: not sent";
+      window.cwStats.withoutPressure++;
+    } else {
+      const m = document.createElement("meter");
+      m.min = 0; m.max = 1; m.value = n.pressure;
+      m.setAttribute("aria-label", "pressure " + name.textContent);
+      press.appendChild(m);
+      window.cwStats.withPressure++;
+    }
+    const bend = document.createElement("span");
+    if (n.bend === undefined) { bend.className = "na"; bend.textContent = "bend: none"; }
+    else bend.textContent = (n.bend >= 0 ? "+" : "") + n.bend.toFixed(2) + " st";
+    li.append(name, press, bend);
+    return li;
+  }));
+}
+
+window.cwReceive = function (m) {
+  if (!m || m.v !== 1) return;
+  switch (m.type) {
+    case "hello":
+      document.getElementById("title").textContent = m.plugin;
+      for (const p of m.params) if (p.id === "volume") showVolume(p.value);
+      break;
+    case "param":
+      if (m.id === "volume") showVolume(m.value);
+      break;
+    case "notes":
+      window.cwStats.received++;
+      window.cwStats.lastSeq = m.seq;
+      window.cwStats.maxNotes = Math.max(window.cwStats.maxNotes, m.notes.length);
+      renderNotes(m.notes);
+      break;
+    case "error":
+      console.warn("bridge error:", m.error);
+      break;
+  }
+};
+
+send({ v: 1, type: "hello" });
+</script>
+</body>
+</html>

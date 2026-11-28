@@ -31,3 +31,6 @@ __pycache__/
 
 # --- Claude Code local settings ---
 .claude/settings.local.json
+
+# --- App build output (fetched SDKs live in app/build*/_deps) ---
+/app/build*/
