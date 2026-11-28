@@ -52,7 +52,7 @@ Core (header-only C++20, CMake ≥ 3.20, run from `core/`):
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ctest --test-dir build --output-on-failure      # or ./build/test_core directly
-./build/chromawave_replay ../captures/029_cold_confirm.jsonl --device lumi   # --device lumi|s49|orchid
+./build/chromawave_replay ../captures/029_cold_confirm.jsonl --device lumi   # --device lumi|orchid|<profile id>; profiles load from core/profiles/*.json
 ```
 
 `test_core` is a single dependency-free binary (custom `CHECK` macro, `test*()` functions
@@ -99,11 +99,12 @@ Python tools (macOS CoreMIDI via `rtmidi`/`mido`, use the repo venv):
 | `test_core` | 45 checks, 0 failures |
 | `test_harmony` | 143 checks, 0 failures |
 | `test_json` | 49 checks, 0 failures |
-| `test_profile` | 93 checks, 0 failures |
+| `test_profile` | 104 checks, 0 failures |
 | engine `test_engine` | 231 checks, 0 failures |
 | engine `test_voices` | 84 checks, 0 failures |
 | engine `test_preset` | 88 checks, 0 failures |
 | engine `test_osc` | 82 checks, 0 failures |
+| engine `test_fallback` | 52 checks, 0 failures |
 | `chromawave_replay captures/029_cold_confirm.jsonl --device lumi` | 112 messages → 112 events |
 | `chromawave_replay captures/002_slide_glide.jsonl --device lumi` | 578 events, 562 with `press=` |
 | `chromawave_replay captures/034_orchid_bidir.jsonl --device orchid` | 18 events, every note-off `id >= 0` |
@@ -147,14 +148,19 @@ Non-obvious facts that shape the code:
 - Device profiles are data: `core/profiles/*.json`, read by `core/include/chromawave/profile.hpp`
   (`profile::parse`, `Registry::match`, `applyRoles`). Every profile must list `evidence`
   files and declare every capability; there is no S49 profile until it is captured.
-  `replay.cpp` still builds its profiles in code.
+  `chromawave_replay` loads them too (`--profiles <dir>` to override); there is no S49
+  profile, so `--device s49` is an error until WP-6 captures exist.
 
 ## Captures
 
 `captures/*.jsonl` are the regression corpus and the only admissible evidence. Format:
 an optional `{"kind":"header",...}` line, then one event per line with `t_host`,
 `t_delta`, raw `bytes` (SysEx kept whole), `n`. Never normalise or edit captures; add new
-ones with `lumi_capture.py`.
+ones with `lumi_capture.py`. One owner-approved exception (2026-11-27): the test units'
+serial numbers were replaced everywhere, history included, with same-length placeholders
+`LKBDXXXXXXXXXXXX` (LUMI) and `IXXXXXXXXXXXXXXX` (Orchid). In the LUMI topology SysEx the
+packed bits were swapped and the checksum recomputed; nothing else changed and every replay
+output is byte-identical. Redact a new capture's serials the same way before committing it.
 
 ## Parallel work
 

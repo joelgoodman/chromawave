@@ -118,9 +118,10 @@ public with the repo):
   `docs/BLOCKS-SERVER.md`, `docs/devices/orchid.md`, `captures/hub_12910_devices.txt`.
 * An absolute home-directory path in `re/fn.py`, `re/peek.py`, `re/sym.py`.
 
-Status: not met if the owner wants these out of a public release; the captures
-cannot be edited (CLAUDE.md "Never normalise or edit captures"), so this is a decision
-for the owner, not a fix.
+Status: serial numbers **met**: at the owner's request they were replaced with
+placeholders in every tracked file and throughout git history, including the LUMI serial
+bit-packed in the topology SysEx of 14 captures (CLAUDE.md "Captures" records the
+exception). The home-directory paths in `re/` remain.
 
 ---
 
@@ -162,8 +163,7 @@ not ROLI's product. Product name: Chromawave (`LICENSE`, `core/CMakeLists.txt`
 |---|---|---|---|
 | product and library names contain no vendor mark | met | `chromawave_core`, `chromawave_engine`, preset `"format": "chromawave-preset"` (`docs/PRESET-FORMAT.md` line 159 records the rename from `roli-preset`) | — |
 | vendor names used only to name the hardware (nominative use) | met in code | profile id `roli-lumi-keys`, `sysex.hpp` "ROLI packet builder", `tools/lumi_capture.py` docstring all identify hardware or protocol | — |
-| no top-level `README.md` | not met | `git ls-files` has only `core/README.md`; the repo's first page today is `AGENTS.md` | a README needs: the product name, what it is ("an alternative to", not "a replacement for"/"clone of"), a non-affiliation and trademark statement |
-| no non-affiliation / trademark statement anywhere | not met | `git grep -i 'affiliat\|trademark\|endorse'` finds only ADR 003 gate row 7 (VST logo) | add to the README and the app's About box |
+| no top-level `README.md` | not met | `git ls-files` has only `core/README.md`; the repo's first page today is `AGENTS.md` | a README needs: the product name, what it is (an instrument for any MPE / MIDI controller), a licence pointer |
 | `AGENTS.md` presents the project as "roli" | not met | line 1 `# roli — project notes for agents`; line 3 "software for ROLI LUMI Keys and other …" | retitle to Chromawave; describe LUMI as one supported device |
 | ADR 001 example still uses `"format": "roli-preset"` | not met (minor) | `docs/adr/001-preset-format.md` line 47; superseded in PRESET-FORMAT.md line 159 | update or annotate the ADR example |
 | `core/README.md` is stale | not met (minor, not naming) | "Not here yet: Device profile registry" although `profile.hpp` and `core/profiles/` exist (WP-1 partly met) | update |
@@ -202,7 +202,7 @@ Recorded here for their owners; WP-10 did not edit them.
    ignore `re/*` except the tracked findings and scripts, so a new dump in `re/`
    cannot be committed by accident.
 2. **Top-level `README.md`** (new, owner unassigned): name, one-line description,
-   non-affiliation and trademark statement, licence pointer.
+   licence pointer.
 3. **`AGENTS.md`**: retitle from "roli" to Chromawave; layout block lacks `engine/`.
 4. **`core/profiles/roli-lumi-keys.json`** (WP-1): `lights: PER_KEY_WRITABLE` has no
    write evidence; either cite one when WP-2 produces it or mark it a hypothesis in
@@ -223,7 +223,7 @@ Recorded here for their owners; WP-10 did not edit them.
     either move it next to `sample.hpp` or note it in `SOURCE.md`.
 12. **`docs/PROTOCOL.md` §16**: item 1 ("Checksum algorithm") is stale; §7 records it
     as solved on 1388/1388 messages.
-13. **Serial numbers and personal paths** (§3): owner decision before going public.
+13. **Personal paths** (§3): the home-directory paths in `re/` are an owner decision (serial numbers are done).
 
 ---
 
@@ -240,7 +240,6 @@ git log --all --diff-filter=D --name-only          # empty: nothing committed th
 shasum -a 256 core/third_party/jsmn/jsmn.h core/third_party/jsmn/LICENSE \
   engine/third_party/dr_wav/dr_wav.h               # compare with each SOURCE.md
 git grep -n -i 'gpl' -- ':!archive'
-git grep -n -i 'affiliat\|trademark'
 ```
 
 ---

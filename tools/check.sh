@@ -21,11 +21,12 @@ BASELINES="
 core   test_core     45
 core   test_harmony  143
 core   test_json     49
-core   test_profile  93
+core   test_profile  104
 engine test_engine   231
 engine test_voices   84
 engine test_preset   88
 engine test_osc      82
+engine test_fallback 52
 "
 
 failed=0
