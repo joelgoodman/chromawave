@@ -511,7 +511,12 @@ bool stLoad(const clap_plugin_t* p, const clap_istream_t* is) {
     }
     double v = 0.0;
     if (std::sscanf(buf, "chromawave-spike 1 volume=%lf", &v) != 1 || !std::isfinite(v)) return false;
-    self(p)->volume = std::clamp(v, kVolumeMin, kVolumeMax);
+    Plugin* s = self(p);
+    s->volume = std::clamp(v, kVolumeMin, kVolumeMax);
+    // The values changed outside the host's own events, so the host must re-read them
+    // (CLAP params.h, "Loading a preset": call rescan() if anything changed; checked by
+    // clap-validator's state-reproducibility-* tests). state.load runs on the main thread.
+    if (s->hostParams) s->hostParams->rescan(s->host, CLAP_PARAM_RESCAN_VALUES);
     return true;
 }
 const clap_plugin_state_t kState = {stSave, stLoad};
