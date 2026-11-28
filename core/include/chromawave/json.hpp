@@ -6,8 +6,13 @@
 // does not check separators or primitives (it accepts "[1,]", "[1 2]", "{\"a\":}",
 // "01", "tru"), so this file checks the text between tokens and every primitive
 // itself. Choices (ours): duplicate keys are an error; nesting is limited to 64.
+//
+// Numbers are converted by fast_float (core/third_party/fast_float, MIT, pinned in
+// SOURCE.md): exact round-to-nearest-even, locale-independent, no allocation. It is
+// used instead of std::from_chars(double), which Apple's libc++ only has from
+// macOS 26.0. A number whose value overflows to infinity, or is non-zero but rounds
+// to zero, is an error ("number out of range").
 
-#include <charconv>
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -21,6 +26,8 @@
 #include "../../third_party/jsmn/jsmn.h"
 #undef JSMN_STATIC
 #undef JSMN_STRICT
+
+#include "../../third_party/fast_float/fast_float.h"
 
 namespace chromawave::json {
 
@@ -165,7 +172,9 @@ private:
         if (s == "null") { out.type = Value::Type::Null; return true; }
         if (!isNumber(s)) return fail(a, "invalid literal or number");
         out.type = Value::Type::Number;
-        auto r = std::from_chars(s.data(), s.data() + s.size(), out.number);
+        // isNumber() has checked the RFC 8259 grammar, so fast_float's wider
+        // "general" format (it would also take "inf", "nan", ".5") is never reached.
+        auto r = fast_float::from_chars(s.data(), s.data() + s.size(), out.number);
         if (r.ec != std::errc() || r.ptr != s.data() + s.size()) return fail(a, "number out of range");
         return true;
     }

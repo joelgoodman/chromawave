@@ -1,7 +1,10 @@
 // Strict JSON reader over vendored jsmn (core/include/chromawave/json.hpp).
 // Expected values are from RFC 8259: what it accepts and rejects.
 
+#include <clocale>
+#include <cstdint>
 #include <cstdio>
+#include <cstring>
 #include <string>
 
 #include "chromawave/json.hpp"
@@ -74,6 +77,75 @@ static void testValues() {
     CHECK(v.get("o") && v.get("o")->get("k") && v.get("o")->get("k")->number == 0.0);
 }
 
+// Bit pattern of a top-level number, or a sentinel when the parse fails.
+static constexpr std::uint64_t kRejected = 0xDEADBEEFDEADBEEFull;
+static std::uint64_t bits(const char* text) {
+    auto r = json::parse(text);
+    if (!r.value || !r.value->isNumber()) return kRejected;
+    std::uint64_t b;
+    std::memcpy(&b, &r.value->number, sizeof b);
+    return b;
+}
+
+// Number conversion is exact round-to-nearest-even. Expected bit patterns are the
+// IEEE 754 binary64 values whose correct rounding is published (0.1, 1e23, DBL_MIN,
+// DBL_TRUE_MIN, DBL_MAX, 2^53 + 1, 1 + 2^-53), cross-checked against CPython's
+// correctly rounded float(), not taken from this implementation.
+static void testNumberRounding() {
+    CHECK(bits("0.1") == 0x3FB999999999999Aull);
+    CHECK(bits("0.3") == 0x3FD3333333333333ull);
+    CHECK(bits("1e23") == 0x44B52D02C7E14AF6ull);                     // breaks naive digit loops
+    CHECK(bits("-125.5e-1") == 0xC02919999999999Aull);
+    CHECK(bits("2.2250738585072014e-308") == 0x0010000000000000ull);   // DBL_MIN
+    CHECK(bits("2.2250738585072011e-308") == 0x000FFFFFFFFFFFFFull);   // largest subnormal
+    CHECK(bits("4.9e-324") == 0x0000000000000001ull);                  // DBL_TRUE_MIN
+    CHECK(bits("2.4703282292062328e-324") == 0x0000000000000001ull);   // just above half of it
+    CHECK(bits("1e-320") == 0x00000000000007E8ull);                    // subnormal
+    CHECK(bits("1.7976931348623157e308") == 0x7FEFFFFFFFFFFFFFull);    // DBL_MAX
+    CHECK(bits("1.7976931348623158e308") == 0x7FEFFFFFFFFFFFFFull);    // rounds down to it
+    // More than 19 significant digits (beyond any 64-bit accumulator).
+    CHECK(bits("123456789012345678901234567890") == 0x45F8EE90FF6C373Eull);
+    CHECK(bits("9007199254740993") == 0x4340000000000000ull);          // 2^53+1: tie, to even
+    CHECK(bits("9007199254740993.0000000000000000001") == 0x4340000000000001ull);
+    CHECK(bits("1.00000000000000011102230246251565404236316680908203125") ==
+          0x3FF0000000000000ull);                                      // 1 + 2^-53: tie, to even
+    CHECK(bits("1.000000000000000111022302462515654042363166809082031250000000000000000000001") ==
+          0x3FF0000000000001ull);                                      // just above the tie
+    // Exact ties among integers above 2^64 (20 digits, ulp 4096): to even, both ways.
+    CHECK(bits("18446744073709553664") == 0x43F0000000000000ull);      // 2^64 + 2048: down
+    CHECK(bits("18446744073709557760") == 0x43F0000000000002ull);      // 2^64 + 6144: up
+    CHECK(bits("18446744073709553665") == 0x43F0000000000001ull);      // 2^64 + 2049: above tie
+}
+
+static void testNumberExponents() {
+    CHECK(bits("-0") == 0x8000000000000000ull);                        // negative zero kept
+    CHECK(bits("-0.0") == 0x8000000000000000ull);
+    CHECK(bits("0e999999") == 0x0000000000000000ull);                  // zero, any exponent
+    CHECK(bits("1e00000000000000000023") == 0x44B52D02C7E14AF6ull);   // leading-zero exponent
+    CHECK(bits("1E+0023") == 0x44B52D02C7E14AF6ull);
+    CHECK(bits("10E-0001") == 0x3FF0000000000000ull);
+    // Out of range is an error ("number out of range"), as before: overflow to
+    // infinity and a non-zero value that rounds to zero are both rejected.
+    CHECK(bits("1.7976931348623159e308") == kRejected);
+    CHECK(bits("1e400") == kRejected);
+    CHECK(bits("-1e400") == kRejected);
+    CHECK(bits("1e-400") == kRejected);
+    CHECK(bits("2.4703282292062327e-324") == kRejected);               // just below half of DBL_TRUE_MIN
+    auto r = json::parse("[1e999]");
+    CHECK(!r.value && r.error == "number out of range");
+}
+
+static void testNumberLocale() {
+    // Conversion must not follow LC_NUMERIC. Use a decimal-comma locale when the
+    // system has one; if none is installed the checks still run in the "C" locale.
+    const char* names[] = {"de_DE.UTF-8", "de_DE", "fr_FR.UTF-8", "de_DE.utf8", "fr_FR.utf8"};
+    for (const char* n : names)
+        if (std::setlocale(LC_NUMERIC, n)) break;
+    CHECK(bits("1.5") == 0x3FF8000000000000ull);
+    CHECK(bits("0.1") == 0x3FB999999999999Aull);
+    std::setlocale(LC_NUMERIC, "C");
+}
+
 static void testErrorPosition() {
     auto r = json::parse("{\n  \"a\": 1,\n  \"b\": tru\n}");
     CHECK(!r.value);
@@ -84,6 +156,9 @@ int main() {
     testRejects();
     testAccepts();
     testValues();
+    testNumberRounding();
+    testNumberExponents();
+    testNumberLocale();
     testErrorPosition();
     std::printf("%d checks, %d failures\n", checks, failures);
     return failures == 0 ? 0 : 1;

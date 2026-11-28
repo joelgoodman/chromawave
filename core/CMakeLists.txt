@@ -27,6 +27,20 @@ target_link_libraries(test_json PRIVATE chromawave_core)
 target_compile_options(test_json PRIVATE -Wall -Wextra -Wpedantic)
 add_test(NAME json COMMAND test_json)
 
+# The app ships to older macOS than the build machine. Apple's libc++ marks some
+# library functions (e.g. std::from_chars for double, macOS 26.0+) unavailable below
+# their release, which is a compile error, so build and run the JSON tests again with
+# an old deployment target: this fails to build if json.hpp needs a newer libc++.
+if (APPLE)
+    set(CHROMAWAVE_OLDEST_MACOS 11.0 CACHE STRING "Oldest macOS the core must build for")
+    add_executable(test_json_oldest_macos tests/test_json.cpp)
+    target_link_libraries(test_json_oldest_macos PRIVATE chromawave_core)
+    target_compile_options(test_json_oldest_macos PRIVATE -Wall -Wextra -Wpedantic
+        -mmacosx-version-min=${CHROMAWAVE_OLDEST_MACOS})
+    target_link_options(test_json_oldest_macos PRIVATE -mmacosx-version-min=${CHROMAWAVE_OLDEST_MACOS})
+    add_test(NAME json_oldest_macos COMMAND test_json_oldest_macos)
+endif()
+
 add_executable(test_profile tests/test_profile.cpp)
 target_link_libraries(test_profile PRIVATE chromawave_core)
 target_compile_options(test_profile PRIVATE -Wall -Wextra -Wpedantic)
