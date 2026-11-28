@@ -2,12 +2,14 @@
 """fn.py <start-hex> [stop-hex] [textfile]
 Print disassembly lines for [start, stop) from the pre-generated text.txt.
 If stop is omitted, use the next symbol address."""
-import sys, subprocess, bisect
+import sys, subprocess, bisect, os
 
-TEXT = "re/text.txt"
+HERE = os.path.dirname(os.path.abspath(__file__))   # re/, wherever the repo lives
+
+TEXT = os.path.join(HERE, "text.txt")
 
 def syms():
-    out = subprocess.run(["nm", "-arch", "arm64", "-n", "re/rhd.bin"],
+    out = subprocess.run(["nm", "-arch", "arm64", "-n", os.path.join(HERE, "rhd.bin")],
                          capture_output=True, text=True).stdout
     r = []
     for line in out.splitlines():

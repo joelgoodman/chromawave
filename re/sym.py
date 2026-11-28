@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """sym.py <addr> [addr...] -- print enclosing symbol (nearest preceding) for each address."""
-import sys, subprocess, bisect
+import sys, subprocess, bisect, os
+
+HERE = os.path.dirname(os.path.abspath(__file__))   # re/, wherever the repo lives
 
 def load():
-    out = subprocess.run(["nm", "-arch", "arm64", "-n", "re/rhd.bin"],
+    out = subprocess.run(["nm", "-arch", "arm64", "-n", os.path.join(HERE, "rhd.bin")],
                          capture_output=True, text=True).stdout
     syms = []
     for line in out.splitlines():

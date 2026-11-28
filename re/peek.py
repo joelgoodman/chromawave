@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """peek.py <vaddr-hex> [len]  -- read bytes from the arm64 slice by virtual address."""
-import sys, struct
+import sys, struct, os
 
-PATH = "re/rhd.arm64"
+HERE = os.path.dirname(os.path.abspath(__file__))   # re/, wherever the repo lives
+
+PATH = os.path.join(HERE, "rhd.arm64")
 
 def load_segments(path):
     data = open(path, 'rb').read()

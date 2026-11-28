@@ -106,6 +106,20 @@ else
     fi
 fi
 
+echo "== no identifying information (CLAUDE.md)"
+# Absolute home paths and email addresses in tracked files. Vendored third-party
+# headers keep their authors' addresses; "/Users/me/" is a test fixture.
+cd "$ROOT"
+paths="$(git grep -n -I -E '/(Users|home)/[A-Za-z0-9._-]+' -- ':!*/third_party/*' | grep -v '/Users/me/')"
+emails="$(git grep -n -I -E '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}' \
+          -- ':!*/third_party/*' ':!archive/SHA256SUMS.txt' | grep -v -E '@[0-9]+x\.')"
+if [ -n "$paths$emails" ]; then
+    printf '%s\n' "$paths" "$emails" | sed '/^$/d' | head -20
+    fail "identifying information in tracked files"
+else
+    pass "no home paths or email addresses in tracked files"
+fi
+
 echo
 if [ "$failed" -ne 0 ]; then
     echo "check: FAILED"

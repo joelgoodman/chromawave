@@ -26,6 +26,9 @@ content, no patched binaries.
 - Do not redistribute ROLI binaries, firmware images, or LittleFoot sources. Facts
   measured from them are fine to reimplement.
 - Never flash firmware or write device config without explicit user consent.
+- **No identifying information** (public repo): no serial numbers (also packed inside
+  SysEx), usernames, absolute or home paths, emails, real names, hostnames, IPs or MACs.
+  Redact captures before committing. Details in `CLAUDE.md`.
 - When testing the keyboard, prompt the user in the conversation and prefer "hold a
   key, reply 'down'" over timed windows — timed prompts have repeatedly failed.
 

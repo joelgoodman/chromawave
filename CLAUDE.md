@@ -22,6 +22,16 @@ it before non-trivial work. `AGENTS.md` holds the same ground rules in short for
   messages (`endAPIMode`, `requestTopology`, `ping`) is fine.
 - **The project is MIT-licensed.** No GPL/AGPL code may be embedded in anything we ship
   (so no Surge XT engine). Check a dependency's licence before adding it.
+- **No identifying information, ever.** The repo is public. Never commit anything that
+  identifies the owner, a contributor or a physical unit: device serial numbers (also
+  bit-packed inside SysEx, e.g. the LUMI topology reply), usernames, home-directory or
+  other absolute paths, email addresses, real names beyond the GitHub handle, hostnames,
+  IP or MAC addresses, account IDs, location. Use repo-relative paths (scripts locate
+  files from `__file__` / the CMake source dir). Redact a capture before committing it
+  (same-length placeholders, checksum recomputed; see "Captures") and say so in the
+  commit. Commits use the GitHub noreply address. `tools/check.sh` fails on absolute
+  home paths and email addresses in tracked files; it cannot spot serials, so check
+  new captures and docs yourself.
 - **Don't write to LUMI lights** until the LED frame format is decoded (open question).
 - **Automated tests never touch hardware** — they run against capture files. Never
   simulate hardware behaviour in tests to make progress; if blocked on a human, say so
