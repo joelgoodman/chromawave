@@ -3,12 +3,14 @@
 //
 //   chromawave_replay ../captures/029_cold_confirm.jsonl --device lumi
 //   chromawave_replay ../captures/034_orchid_bidir.jsonl --device orchid
+//   chromawave_replay ../captures/034_orchid_bidir.jsonl --device generic
 //   chromawave_replay <capture> --device <profile id> [--profiles <dir>]
 //
 // Device profiles come from core/profiles/*.json (profile.hpp), the single source of
 // truth; this tool builds none in code. The directory defaults to the compile-time
 // CHROMAWAVE_PROFILES_DIR (set by CMake) and can be overridden with --profiles.
-// `--device` takes a profile id, or a short alias for one (lumi, orchid).
+// `--device` takes a profile id, or a short alias for one (lumi, orchid, generic).
+// `generic` is the fallback profile a host uses when no device profile matches.
 
 #include <algorithm>
 #include <cstdio>
@@ -35,6 +37,7 @@ struct Alias { std::string_view name, id; };
 constexpr Alias kAliases[] = {
     {"lumi", "roli-lumi-keys"},
     {"orchid", "telepathic-orchid"},
+    {"generic", "generic-midi"},
 };
 
 bool parseBytes(const std::string& line, std::vector<uint8_t>& out) {
@@ -89,7 +92,7 @@ bool loadProfiles(const std::string& dir, std::vector<chromawave::profile::Loade
 
 void usage(const char* argv0) {
     std::fprintf(stderr,
-                 "usage: %s <capture.jsonl> [--device lumi|orchid|<profile id>] [--profiles <dir>]\n"
+                 "usage: %s <capture.jsonl> [--device lumi|orchid|generic|<profile id>] [--profiles <dir>]\n"
                  "  profiles default: %s\n",
                  argv0, CHROMAWAVE_PROFILES_DIR);
 }

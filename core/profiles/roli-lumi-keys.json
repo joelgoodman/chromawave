@@ -11,7 +11,7 @@
   "capabilities": {
     "press": "CHANNEL_AT", "glide": "PER_NOTE_BEND", "slide": "NONE",
     "lift": "NOTE_OFF_VELOCITY", "zones": "MPE_LOWER",
-    "lights": "PER_KEY_WRITABLE", "harmony": "HOST_ONLY", "config": "DEVICE_ONLY"
+    "lights": "PASSIVE", "harmony": "HOST_ONLY", "config": "DEVICE_ONLY"
   },
   "bend_range_semitones": 48,
   "channel_roles": {},
@@ -19,7 +19,8 @@
     "docs/PROTOCOL.md",
     "captures/029_cold_confirm.jsonl",
     "captures/002_slide_glide.jsonl",
-    "captures/005_studio_mode_bend_long.jsonl"
+    "captures/005_studio_mode_bend_long.jsonl",
+    "docs/OPEN-QUESTIONS.md"
   ],
-  "notes": "Inert until armed: endAPIMode every ~200 ms plus requestTopology once (029). Press is channel pressure D0 (002). Bend is semitones over 48 and no RPN is sent (005, PROTOCOL.md). Lights are per-key but the format is not decoded: do not write."
+  "notes": "Inert until armed: endAPIMode every ~200 ms plus requestTopology once (029). Press is channel pressure D0 (002). Bend is semitones over 48 and no RPN is sent (005, PROTOCOL.md). Lights are PASSIVE (EXPRESSION-MODEL §7): the device emits its own per-key LED frames, 0x30/0x50 with each note (029, PROTOCOL.md), but no host write has been made and the frame format is not decoded (OPEN-QUESTIONS #2), so writability is a hypothesis: do not write. Config DEVICE_ONLY: settings exist, write addressing is open (OPEN-QUESTIONS #1)."
 }
