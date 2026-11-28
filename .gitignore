@@ -34,3 +34,6 @@ __pycache__/
 
 # --- Agent worktrees ---
 /.claude/worktrees/
+
+# --- App build output (fetched SDKs live in app/build*/_deps) ---
+/app/build*/
