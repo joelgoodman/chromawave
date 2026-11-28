@@ -24,11 +24,11 @@ Works today, as libraries:
 In progress or missing:
 
 * **App and plugin**: a spike in `app/` builds a CLAP instrument on the core and engine,
-  wrapped to VST3, AUv2 and standalone, with a WebView GUI. It passes the VST3 validator
-  and `auval`, but the framework and GUI decisions (ADR 003, ADR 004) are still
-  `proposed`, and playing a controller through the plugin is not yet proven
-  (`docs/SPEC.md` WP-4, §7.1). The spike targets macOS 26.0 or later
-  (`app/CMakeLists.txt`).
+  wrapped to VST3, AUv2 and standalone, with a WebView GUI. It passes `clap-validator`,
+  the VST3 validator and `auval`. The plugin framework decision (ADR 003) is accepted;
+  the GUI decision (ADR 004) is still `proposed`, and playing a controller through the
+  plugin is not yet proven (`docs/SPEC.md` WP-4, §7.1). The spike targets macOS 11.0 or
+  later (`app/CMakeLists.txt`).
 * **Device doctor** (identify a controller, report its capabilities, record captures):
   not started.
 * **Bundled sounds**: none chosen yet (`docs/RELEASE-READINESS.md` §1).

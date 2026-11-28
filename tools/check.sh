@@ -20,13 +20,14 @@ JOBS="${JOBS:-$( (sysctl -n hw.ncpu || nproc) 2>/dev/null || echo 2)}"
 BASELINES="
 core   test_core     45
 core   test_harmony  143
-core   test_json     49
-core   test_profile  104
+core   test_json     82
+core   test_profile  195
 engine test_engine   231
 engine test_voices   84
-engine test_preset   88
+engine test_preset   133
 engine test_osc      82
 engine test_fallback 52
+engine test_character 107
 app    test_bridge   49
 "
 

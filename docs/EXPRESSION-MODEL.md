@@ -77,7 +77,7 @@ change by hand — that is the LUMI's current situation with keybed mode.
 | slide | NONE | GLOBAL_CC (touch strip, CC11 by default) | NONE | NONE (CCs are global controls, §5 Plain) |
 | lift | note-off velocity | release velocity — **unverified** | unverified | NONE (the release byte always exists but need not mean anything) |
 | zones | MPE lower, ch 2–16 | single | **MULTI_PART(4)**: ch1 performance, ch2 bass, ch3 chord, ch4 drums (measured) | SINGLE, no channel roles; notes pair by (channel, pitch) on any channel (034, 035) |
-| lights | **PER_KEY_WRITABLE** (SysEx observed) | PASSIVE (Light Guide, vendor/NKS; **assume not MIDI-writable**) | unknown | NONE (§7) |
+| lights | **PASSIVE** (device-emitted LED frames observed; no host write decoded) | PASSIVE (Light Guide, vendor/NKS; **assume not MIDI-writable**) | unknown | NONE (§7) |
 | config | DEVICE_ONLY today (write format seen, addressing open) | DEVICE_ONLY | DEVICE_ONLY | UNKNOWN |
 | harmony | HOST_ONLY | **ON_DEVICE** (Scale/Chord/Arp) | **ON_DEVICE**, and *not* reachable over MIDI | HOST_ONLY (§6: the host's layer is canonical) |
 
@@ -151,10 +151,12 @@ must not naively merge them — otherwise one chord becomes two.
 
 Three tiers, and the app states which is active:
 
-* **PER_KEY_WRITABLE** — LUMI. Per-key colour/state messages observed (`0x30`/`0x50`
-  on touch, `10 02` animation frames). Format still to be decoded.
-* **PASSIVE** — S49 Light Guide. Reflects the device's own state; assume we can only
-  observe, not write. If it turns out writable, upgrade this capability after capture.
+* **PER_KEY_WRITABLE** — no device yet. Requires a captured, decoded host write.
+* **PASSIVE** — LUMI and S49 Light Guide. Reflects the device's own state; we can only
+  observe, not write. The LUMI emits per-key colour/state messages (`0x30`/`0x50` on
+  touch, `10 02` animation frames: `captures/029_cold_confirm.jsonl`, PROTOCOL.md), but
+  no host write is decoded (OPEN-QUESTIONS #2; CLAUDE.md forbids LED writes until it is).
+  Upgrade to PER_KEY_WRITABLE after a write is captured and verified.
 * **NONE** — Orchid and generic devices. The on-screen UI is the only feedback.
 
 Rule: never show a "light up the keys" control on a device that cannot receive it.
@@ -170,7 +172,7 @@ Rule: never show a "light up the keys" control on a device that cannot receive i
   "capabilities": {
     "press": "CHANNEL_AT", "glide": "PER_NOTE_BEND", "slide": "NONE",
     "lift": "NOTE_OFF_VELOCITY", "zones": "MPE_LOWER",
-    "lights": "PER_KEY_WRITABLE", "config": "DEVICE_ONLY", "harmony": "HOST_ONLY"
+    "lights": "PASSIVE", "config": "DEVICE_ONLY", "harmony": "HOST_ONLY"
   },
   "notes": "Bend amount is in semitones and gated per keybed mode; no RPN is sent."
 }

@@ -9,11 +9,11 @@
 # The app consumes core/ and engine/ read-only (SPEC §8); it never edits them.
 cmake_minimum_required(VERSION 3.21)
 
-# clap-wrapper would default to macOS 10.13. The core's JSON reader (chromawave/json.hpp,
-# used by the bridge) calls std::from_chars for double, which Apple's libc++ only provides
-# from macOS 26.0, so that is the floor until the core changes (a finding for WP-1).
+# clap-wrapper would default to macOS 10.13. 11.0 is the lowest target Apple's current
+# libc++ supports without deprecation warnings; the core's JSON reader builds there since
+# it moved to fast_float (core/tests: test_json_oldest_macos).
 if (NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET)
-    set(CMAKE_OSX_DEPLOYMENT_TARGET 26.0 CACHE STRING "Minimum macOS version")
+    set(CMAKE_OSX_DEPLOYMENT_TARGET 11.0 CACHE STRING "Minimum macOS version")
 endif()
 
 project(chromawave_app VERSION 0.1.0 LANGUAGES C CXX)

@@ -38,6 +38,7 @@
 #include "choc/gui/choc_MessageLoop.h"
 #include "editor.hpp"
 #include "note_table.hpp"
+#include "../../core/third_party/fast_float/fast_float.h"
 
 namespace cw = chromawave;
 using namespace chromawave::app;
@@ -467,9 +468,13 @@ bool prToText(const clap_plugin_t*, clap_id id, double v, char* out, uint32_t si
 }
 bool prFromText(const clap_plugin_t*, clap_id id, const char* text, double* v) {
     if (id != kVolumeParam || !text) return false;
-    char* end = nullptr;
-    const double x = std::strtod(text, &end);
-    if (end == text || !std::isfinite(x)) return false;
+    // fast_float, not strtod: host text uses '.' whatever the process's LC_NUMERIC says.
+    const char* b = text;
+    while (*b == ' ' || *b == '\t') ++b;
+    if (*b == '+') ++b;
+    double x = 0.0;
+    const auto r = fast_float::from_chars(b, b + std::strlen(b), x);
+    if (r.ec != std::errc() || r.ptr == b || !std::isfinite(x)) return false;
     *v = std::clamp(x, kVolumeMin, kVolumeMax);
     return true;
 }

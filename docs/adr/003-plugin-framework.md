@@ -177,6 +177,10 @@ app/tools/standalone_gate.sh                                          # plays th
   libc++ marks "introduced in macOS 26.0". Any target including it (the bridge does) has
   a macOS 26 deployment floor; `app/` sets `CMAKE_OSX_DEPLOYMENT_TARGET` 26.0. A plugin
   should run on older macOS; that needs a core change (WP-1), not an app workaround.
+  **Resolved 2026-11-27:** `json.hpp` now uses fast_float (`core/third_party/fast_float`,
+  `test_json_oldest_macos` builds it at 11.0) and `app/` targets macOS 11.0. Rebuilt at
+  11.0: every bundle's `LC_BUILD_VERSION` minos is 11.0, the VST3 `validator` passes
+  47/47, `auval` succeeds and `clap_replay` on 002 passes.
 * Gate row 5 names capture 002, which has no pitch bend; tuning can only be checked on
   005. The row is kept as written and the 005 run is recorded above.
 * The MIDI-path bend range (48) is a fixed spike value. Choosing it per connected

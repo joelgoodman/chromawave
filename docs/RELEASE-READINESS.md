@@ -20,15 +20,15 @@ Re-run the checks in this file with the commands in §9.
 
 ## 1. What ships
 
-Nothing is packaged for release today. There is no `app/` directory, no installer, no
-plugin binary (`git ls-files` lists 124 files and none under `app/`). The planned
+Nothing is packaged for release today. `app/` holds the WP-4 spike (CLAP / VST3 / AUv2 /
+standalone, macOS 11.0+), but there is no installer and no signed or distributed binary. The planned
 deliverables are in `docs/SPEC.md` §1.
 
 | artefact | ships? | status | evidence | remains |
 |---|---|---|---|---|
 | `core/` (`chromawave_core`, header-only C++20) + `core/profiles/*.json` | yes, as source and compiled into the app | met (builds, tests pass) | `tools/check.sh`: `test_core` 45, `test_harmony` 143, `test_json` 49, `test_profile` 93, all 0 failures; replay 029/002/034 baselines match | nothing for source release |
 | `engine/` (sound engine, WP-11) | yes, compiled into the app | met (builds, tests pass) | `tools/check.sh`: `test_engine` 231, `test_voices` 84, `test_preset` 88, `test_osc` 82, all 0 failures | nothing for source release |
-| Standalone app + DAW plugin (WP-4) | yes | not met (does not exist) | no `app/`; ADR 003 and ADR 004 are `Status: proposed` (`docs/adr/003-plugin-framework.md`, `docs/adr/004-gui.md`) | WP-4; plugin validators per format (SPEC WP-4 "done when") |
+| Standalone app + DAW plugin (WP-4) | yes | not met (spike only) | `app/` spike passes `clap-validator`, the VST3 `validator` and `auval`; ADR 003 accepted, ADR 004 `Status: proposed` (`docs/adr/003-plugin-framework.md`, `docs/adr/004-gui.md`) | WP-4; plugin validators per format (SPEC WP-4 "done when") |
 | Device doctor (SPEC §1 deliverable 3) | yes | not met (does not exist as a product) | no work package owns it in SPEC §8; `tools/*.py` are development tools | assign it a work package; decide whether it reuses `tools/` |
 | `tools/*.py` | hypothesis: no (developer tools) | unknown | SPEC §1 does not list them as a deliverable; no `requirements.txt` is tracked | decide; if shipped, record `python-rtmidi` and `mido` licences in `THIRD_PARTY_NOTICES` (their licences are not recorded anywhere in the repo yet) |
 | `captures/` | source repo only, not in app bundles | met | they are the test corpus (CLAUDE.md "Captures"); none is loaded by core or engine at runtime (only tests and `chromawave_replay` read them) | keep out of app bundles |
@@ -43,7 +43,7 @@ Product acceptance (SPEC §7.1), for the release decision:
 | 1 | cold machine, no vendor software, plays LUMI through the plugin | not met | SPEC §7.1: "Proven at core level (`029`); not yet proven through the plugin" |
 | 2 | second unit / other firmware behaves the same or is detected | not met | one unit, firmware 1.3.9 only (`docs/OPEN-QUESTIONS.md` #3) |
 | 3 | poly-AT device to MPE keeps per-note pressure (S49 path) | not met | no S49 capture (`docs/SPEC.md` §4.1: "not yet captured") |
-| 4 | every claimed capability backed by a capture | not met | see §5: LUMI `lights: PER_KEY_WRITABLE` has no write evidence |
+| 4 | every claimed capability backed by a capture | met | LUMI `lights` is now `PASSIVE` (device-emitted LED frames in 029, no write claimed); every profile cites evidence (§5) |
 | 5 | corpus replays in CI with exact counts, no hardware | met | `.github/workflows/ci.yml` runs `tools/check.sh` on macos-latest and ubuntu-24.04; SPEC WP-9 records run 46097460964 green |
 | 6 | no firmware change needed for any shipped feature | met for core | arming uses only `requestTopology` + `endAPIMode` (§4); no firmware operation exists in code |
 
@@ -124,7 +124,8 @@ public with the repo):
 Status: serial numbers **met**: at the owner's request they were replaced with
 placeholders in every tracked file and throughout git history, including the LUMI serial
 bit-packed in the topology SysEx of 14 captures (CLAUDE.md "Captures" records the
-exception). The home-directory paths in `re/` remain.
+exception). The `re/` scripts now locate their files relative to themselves, and
+`tools/check.sh` fails on home paths and email addresses in tracked files.
 
 ---
 
@@ -149,10 +150,10 @@ messages (CLAUDE.md; SPEC §2 rule 2).
 
 | device | profile | status | measured (evidence) | unverified |
 |---|---|---|---|---|
-| ROLI LUMI Keys (`2AF4:0E00`, fw 1.3.9) | `core/profiles/roli-lumi-keys.json` | supported at core level; not through an app | arming from cold (029: 112 messages to 112 events); press = channel pressure (002: 562 `press=`); per-note bend through 48 st, no RPN (005, PROTOCOL.md); lift = note-off velocity (029: all 55 note-offs are `8n` with velocity > 0, counted for this checklist); 4D, no CC74 (DEVICE-MODEL.md, SPEC §4.1) | other units and firmware (OPEN-QUESTIONS #3); BLE MIDI (#4); whether RPN 0 appears at cold-plug (PROTOCOL.md §3a, "To be confirmed at cold-plug"); `lights: PER_KEY_WRITABLE`: only device-emitted frames are observed, no host write has ever been made or decoded (OPEN-QUESTIONS #2), so "writable" is a hypothesis |
-| Telepathic Instruments Orchid (`37BE:0001`, fw 4.0.1) | `core/profiles/telepathic-orchid.json` | supported for ch1 performance and ch3 chord | enumerates only after user picks USB mode (`usbwatch_orchid.txt`); ch1 and ch3 duplicate chords; no expression (034, `docs/devices/orchid.md`) | ch2 bass and ch4 drums content (OPEN-QUESTIONS #7); clock stall (#6, "probable, not proven"); `lift` is declared `NONE` while EXPRESSION-MODEL's matrix says "unverified"; the profile has no `config` key although CLAUDE.md says every profile declares every capability (`profile.hpp` treats `config` as accepted, not required) |
+| ROLI LUMI Keys (`2AF4:0E00`, fw 1.3.9) | `core/profiles/roli-lumi-keys.json` | supported at core level; not through an app | arming from cold (029: 112 messages to 112 events); press = channel pressure (002: 562 `press=`); per-note bend through 48 st, no RPN (005, PROTOCOL.md); lift = note-off velocity (029: all 55 note-offs are `8n` with velocity > 0, counted for this checklist); 4D, no CC74 (DEVICE-MODEL.md, SPEC §4.1) | other units and firmware (OPEN-QUESTIONS #3); BLE MIDI (#4); whether RPN 0 appears at cold-plug (PROTOCOL.md §3a, "To be confirmed at cold-plug"); `lights: PASSIVE`: device-emitted LED frames only (029); writing waits on OPEN-QUESTIONS #2 |
+| Telepathic Instruments Orchid (`37BE:0001`, fw 4.0.1) | `core/profiles/telepathic-orchid.json` | supported for ch1 performance and ch3 chord | enumerates only after user picks USB mode (`usbwatch_orchid.txt`); ch1 and ch3 duplicate chords; no expression (034, `docs/devices/orchid.md`) | ch2 bass and ch4 drums content (OPEN-QUESTIONS #7); clock stall (#6, "probable, not proven"); `lift` is declared `NONE` while EXPRESSION-MODEL's matrix says "unverified"; `config: DEVICE_ONLY` declared, and `profile.hpp` now requires `config` on every profile |
 | Native Instruments Kontrol S49 Mk3 | none | not supported | nothing: SPEC §4.1 "not yet captured"; WP-1 "the S49 profile waits on WP-6 captures" | everything in SPEC §4.1 for the S49 (poly-AT, MIDI mode, NI agent, release velocity, Light Guide) is from documentation, not capture (OPEN-QUESTIONS #5) |
-| any other class-compliant MIDI controller | none | unknown | the product goal (CLAUDE.md) is "any MIDI controller"; there is no generic/fallback profile and no capture of a non-listed device | decide whether a release needs a generic profile; capability auto-discovery is OPEN-QUESTIONS #8 |
+| any other class-compliant MIDI controller | `core/profiles/generic-midi.json` (fallback) | plays notes and velocity | `Registry::match` returns it only when no VID/PID or name matches; 034/035 replay correctly as plain MIDI 1.0; pitch bend and channel pressure stay global controls for the app layer, never per-note (`test_profile`) | no capture of a non-listed device; multi-part devices still need their own profile (no channel roles); capability auto-discovery is OPEN-QUESTIONS #8 |
 
 ---
 
@@ -187,7 +188,7 @@ release as defined by SPEC §7.1, not a feature.
 | OQ 6, OQ 7 / SQ 6: Orchid clock stall, ch2/ch4 | no, if release notes list Orchid as ch1/ch3 only | ch1/ch3 are measured (034) |
 | OQ 4 / SQ 4: BLE MIDI on LUMI | no, if release is USB-only | transport choice |
 | OQ 1 / SQ 1: config write addressing | no | config stays `DEVICE_ONLY`; no write is shipped |
-| OQ 2 / SQ 2: LED frames | no, if no light feature ships | but the LUMI profile's `PER_KEY_WRITABLE` claim must be resolved or relabelled (§5) |
+| OQ 2 / SQ 2: LED frames | no, if no light feature ships | the LUMI profile now says `PASSIVE` (§5) |
 | OQ 8 / SQ 7: auto-discovery | no, unless "any MIDI controller" is a launch claim | see §5 last row |
 | ADR 001 "Unverified" list and per-library content licences | yes, if content is bundled | §2.2 |
 
@@ -207,19 +208,19 @@ Recorded here for their owners; WP-10 did not edit them.
    2026-11-27 (§6).
 3. ~~**`AGENTS.md`**: retitle from "roli" to Chromawave; layout block lacks `engine/`.~~
    Done 2026-11-27 (§6).
-4. **`core/profiles/roli-lumi-keys.json`** (WP-1): `lights: PER_KEY_WRITABLE` has no
-   write evidence; either cite one when WP-2 produces it or mark it a hypothesis in
-   `notes`. The same applies to `docs/EXPRESSION-MODEL.md` §3 and SPEC §6's example.
-5. **`core/profiles/telepathic-orchid.json`** (WP-1): declare `config`, as CLAUDE.md
-   requires every capability to be declared.
-6. **`re/fn.py`, `re/peek.py`, `re/sym.py`**: replace the absolute home-directory paths
-   with paths relative to the script (as `re/dis.sh` already does).
-7. **`docs/SPEC.md`**: WP-9 says "all seven test binaries" while `tools/check.sh` runs
+4. ~~**`core/profiles/roli-lumi-keys.json`** (WP-1): `lights: PER_KEY_WRITABLE` has no
+   write evidence.~~ Done 2026-11-27: `PASSIVE` in the profile, EXPRESSION-MODEL §3/§7/§8
+   and SPEC §6's example.
+5. ~~**`core/profiles/telepathic-orchid.json`** (WP-1): declare `config`, as CLAUDE.md
+   requires every capability to be declared.~~ Done 2026-11-27: `config: DEVICE_ONLY`.
+6. ~~**`re/fn.py`, `re/peek.py`, `re/sym.py`**: replace the absolute home-directory paths
+   with paths relative to the script (as `re/dis.sh` already does).~~ Done 2026-11-27: paths are relative to the scripts.
+7. ~~**`docs/SPEC.md`**: WP-9 says "all seven test binaries" while `tools/check.sh` runs
    eight (`test_osc` added); §3 repository map lacks `engine/` and `.github/`; §7.3
-   baselines list only `test_core`. WP-10 row status: see the report below.
-8. **`CLAUDE.md`**: the baseline table lacks `test_engine` 231, `test_voices` 84,
+   baselines list only `test_core`. WP-10 row status: see the report below.~~ Done 2026-11-27: SPEC says "every test binary".
+8. ~~**`CLAUDE.md`**: the baseline table lacks `test_engine` 231, `test_voices` 84,
    `test_osc` 82, which `tools/check.sh` enforces; `tools/check.sh`'s header says the
-   two tables must be updated together.
+   two tables must be updated together.~~ Done 2026-11-27: the table lists every binary.
 9. ~~**`core/README.md`**: remove "Device profile registry" from "Not here yet".~~ Done
    2026-11-27 (§6).
 10. ~~**`docs/adr/001-preset-format.md`**: example `"format": "roli-preset"`.~~ Annotated
@@ -229,7 +230,7 @@ Recorded here for their owners; WP-10 did not edit them.
 12. ~~**`docs/PROTOCOL.md` §16**: item 1 ("Checksum algorithm") is stale; §7 records it
     as solved on 1388/1388 messages.~~ Done 2026-11-27: item 1 marked resolved, citing
     §7 and a re-check over the current corpus (2793 messages, 0 failures).
-13. **Personal paths** (§3): the home-directory paths in `re/` are an owner decision (serial numbers are done).
+13. ~~**Personal paths** (§3): the home-directory paths in `re/` are an owner decision (serial numbers are done).~~ Done 2026-11-27: serials redacted everywhere, `re/` paths removed, guard in `tools/check.sh`.
 
 ---
 
@@ -258,8 +259,7 @@ git grep -n -i 'gpl' -- ':!archive'
   baselines, 029/002/034 replay baselines match, "check: all baselines match".
 * **Captures added:** none.
 * **Open questions:** §7; no new rows for OPEN-QUESTIONS.md. The LUMI
-  `PER_KEY_WRITABLE` label (§5) is an unsupported claim rather than a protocol
-  question.
+  lights label (§5) is now `PASSIVE`, matching the evidence.
 * **Confidence:** high for the git and licence findings (command output above, hashes
   match `SOURCE.md`); medium for the vendor-material verdicts on `re/REPORT.md` and
   PROTOCOL.md §4, which are judgement calls flagged for human review.
