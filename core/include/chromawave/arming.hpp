@@ -20,11 +20,19 @@ class Arming {
 public:
     explicit Arming(const DeviceProfile& p, uint64_t nowMicros = 0)
         : profile_(p), lastEmit_(nowMicros) {
-        state_ = (p.caps.activation == Activation::SendKeepalive) ? ArmState::Arming
-                                                                  : ArmState::Ready;
+        // A USER_SELECT_MODE device stays Idle until its own traffic proves the user
+        // picked the mode (EXPRESSION-MODEL §0.4/§4, docs/devices/orchid.md); only
+        // notifyActivity() moves it on. Starting it Ready made needsUserAction() dead.
+        switch (p.caps.activation) {
+        case Activation::SendKeepalive: state_ = ArmState::Arming; break;
+        case Activation::UserSelectMode: state_ = ArmState::Idle; break;
+        default: state_ = ArmState::Ready; break;
+        }
     }
 
     ArmState state() const { return state_; }
+    /// True while a USER_SELECT_MODE device has produced no traffic: the user must
+    /// select the device's MIDI mode; the host cannot do it.
     bool needsUserAction() const {
         return profile_.caps.activation == Activation::UserSelectMode &&
                state_ == ArmState::Idle;

@@ -36,3 +36,5 @@ add_test(NAME profile COMMAND test_profile)
 add_executable(chromawave_replay tools/replay.cpp)
 target_link_libraries(chromawave_replay PRIVATE chromawave_core)
 target_compile_options(chromawave_replay PRIVATE -Wall -Wextra)
+# replay loads its device profiles from core/profiles/*.json (override with --profiles).
+target_compile_definitions(chromawave_replay PRIVATE CHROMAWAVE_PROFILES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/profiles")

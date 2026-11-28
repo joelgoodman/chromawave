@@ -109,6 +109,48 @@ static void testProfileDrivesArming() {
     CHECK(b.poll(0).empty() && b.poll(1'000'000).empty());   // never sends anything
 }
 
+// needsUserAction() reports the "needs-user-action" activation state
+// (docs/EXPRESSION-MODEL.md §0.4, §4): a USER_SELECT_MODE device stays silent until a
+// person picks USB MIDI mode on it (docs/devices/orchid.md "Activation"), and the host
+// can do nothing about it, so until the device proves itself awake with traffic the
+// answer is yes. A keepalive device is armed by the host (SPEC §4.2), and a NONE
+// device needs nothing (EXPRESSION-MODEL §4 table), so neither ever asks the user.
+static void testNeedsUserAction() {
+    auto o = load("telepathic-orchid.json");
+    Arming orchid(o.profile, 0);
+    CHECK(orchid.needsUserAction());
+    CHECK(orchid.state() != ArmState::Ready);           // endpoint present != producing events
+    orchid.poll(1'000'000);
+    CHECK(orchid.needsUserAction());                     // polling cannot do the user's part
+
+    // The first message of capture 034 (t_host 8.418 s) is the Orchid's own traffic:
+    // the mode was selected.
+    std::ifstream fh(std::string(REPO_DIR) + "/captures/034_orchid_bidir.jsonl");
+    std::string first;
+    std::getline(fh, first);
+    const auto t = first.find("\"t_host\":");
+    CHECK(t != std::string::npos);
+    const double seconds = t == std::string::npos ? 0.0 : std::stod(first.substr(t + 9));
+    orchid.notifyActivity(static_cast<std::uint64_t>(seconds * 1e6));
+    CHECK(!orchid.needsUserAction());
+    CHECK(orchid.state() == ArmState::Ready);
+
+    auto l = load("roli-lumi-keys.json");
+    Arming lumi(l.profile, 0);
+    CHECK(!lumi.needsUserAction());
+
+    auto plain = profile::parse(R"({
+  "id": "x", "match": { "name_contains": "x" }, "activation": { "kind": "NONE" },
+  "capabilities": { "press": "NONE", "glide": "NONE", "slide": "NONE", "lift": "NONE",
+                    "zones": "SINGLE", "lights": "NONE", "harmony": "HOST_ONLY" },
+  "evidence": ["docs/EXPRESSION-MODEL.md"] })");
+    CHECK(plain.loaded.has_value());
+    if (plain.loaded) {
+        Arming none(plain.loaded->profile, 0);
+        CHECK(!none.needsUserAction() && none.state() == ArmState::Ready);
+    }
+}
+
 // ---------------------------------------------------------------- replay through loaded profiles
 
 struct ReplayCount { std::size_t messages = 0, events = 0, withPress = 0, chordRole = 0; };
@@ -234,6 +276,7 @@ int main() {
     testLumiProfile();
     testOrchidProfile();
     testProfileDrivesArming();
+    testNeedsUserAction();
     testReplayBaselines();
     testRegistry();
     testValidation();
