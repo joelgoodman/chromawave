@@ -82,6 +82,20 @@ expression, capture replay of 002 and 005, no-allocation check), `./build/test_o
 expression are `engine.hpp` (contract `docs/PRESET-FORMAT.md`). dr_wav is vendored
 unmodified in `engine/third_party/`, jsmn in `core/third_party/` (see each `SOURCE.md`); list any new third-party code in `THIRD_PARTY_NOTICES`.
 
+App shell (WP-4 spike, from the repo root; the first configure downloads the SDKs pinned in
+`app/cmake/dependencies.cmake`, so `tools/check.sh` builds only the network-free bridge tests,
+in `app/build-tests`):
+
+```bash
+cmake -S app -B app/build -G Ninja -DCMAKE_BUILD_TYPE=Release && cmake --build app/build -j
+ctest --test-dir app/build --output-on-failure
+./app/build/clap_replay "app/build/plugins/Chromawave Spike.clap" captures/002_slide_glide.jsonl --mode clap
+cmake --build app/build --target vst3_validator && app/build/validator-build/bin/Debug/validator -e "app/build/plugins/Chromawave Spike.vst3"
+```
+
+AU: copy `app/build/plugins/Chromawave Spike.component` to `~/Library/Audio/Plug-Ins/Components/`,
+run `auval -v aumu CwSp Chrw`, then remove it. `clap-validator` needs a Rust toolchain.
+
 Python tools (macOS CoreMIDI via `rtmidi`/`mido`, use the repo venv):
 
 ```bash
@@ -115,6 +129,7 @@ Python tools (macOS CoreMIDI via `rtmidi`/`mido`, use the repo venv):
 | engine `test_preset` | 88 checks, 0 failures |
 | engine `test_osc` | 82 checks, 0 failures |
 | engine `test_fallback` | 52 checks, 0 failures |
+| app `test_bridge` | 49 checks, 0 failures |
 | `chromawave_replay captures/029_cold_confirm.jsonl --device lumi` | 112 messages → 112 events |
 | `chromawave_replay captures/002_slide_glide.jsonl --device lumi` | 578 events, 562 with `press=` |
 | `chromawave_replay captures/034_orchid_bidir.jsonl --device orchid` | 18 events, every note-off `id >= 0` |

@@ -27,6 +27,7 @@ engine test_voices   84
 engine test_preset   88
 engine test_osc      82
 engine test_fallback 52
+app    test_bridge   49
 "
 
 failed=0
@@ -34,26 +35,31 @@ pass() { printf '  ok    %s\n' "$1"; }
 fail() { printf '  FAIL  %s\n' "$1"; failed=1; }
 
 build() {
-    local dir="$ROOT/$1"
-    echo "== build $1 ($BUILD_TYPE)"
-    if ! cmake -S "$dir" -B "$dir/$BUILD_DIR" -DCMAKE_BUILD_TYPE="$BUILD_TYPE" >/dev/null; then
-        fail "configure $1"; return 1
+    local name="$1" dir="$ROOT/$1"; shift
+    local out="$dir/$BUILD_DIR"
+    [ "$name" = app ] && out="$dir/$BUILD_DIR-tests"   # app/build is the full plugin build
+    echo "== build $name ($BUILD_TYPE)"
+    if ! cmake -S "$dir" -B "$out" -DCMAKE_BUILD_TYPE="$BUILD_TYPE" "$@" >/dev/null; then
+        fail "configure $name"; return 1
     fi
-    if ! cmake --build "$dir/$BUILD_DIR" -j "$JOBS" >/dev/null; then
+    if ! cmake --build "$out" -j "$JOBS" >/dev/null; then
         # Re-run serially so the error is readable.
-        cmake --build "$dir/$BUILD_DIR" -j 1
-        fail "build $1"; return 1
+        cmake --build "$out" -j 1
+        fail "build $name"; return 1
     fi
-    pass "build $1"
+    pass "build $name"
 }
 
 build core || true
 build engine || true
+# The app's bridge tests only: the full plugin build downloads SDKs (CLAUDE.md).
+build app -DCHROMAWAVE_APP_TESTS_ONLY=ON || true
 
 echo "== tests"
 while read -r dir bin expected; do
     [ -z "$dir" ] && continue
     exe="$ROOT/$dir/$BUILD_DIR/$bin"
+    [ "$dir" = app ] && exe="$ROOT/app/$BUILD_DIR-tests/$bin"
     if [ ! -x "$exe" ]; then fail "$bin: not built"; continue; fi
     out="$(cd "$ROOT/$dir" && "$exe" 2>&1)"; status=$?
     summary="$(printf '%s\n' "$out" | grep -E '^[0-9]+ checks, [0-9]+ failures$' | tail -1)"
