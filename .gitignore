@@ -3,13 +3,21 @@
 /archive/*
 !/archive/SHA256SUMS.txt
 
-# Binaries and dumps derived from the ROLI driver. Findings (REPORT.md, BRIEF.md)
-# and our own analysis scripts are tracked.
-/re/rhd.arm64
-/re/rhd.bin
-/re/text.txt
-/re/symbols_arm64.txt
-/re/symbols_arm64_demangled.txt
+# Binaries and dumps derived from the ROLI driver. Everything in re/ is ignored
+# except the findings (REPORT.md, BRIEF.md) and our own analysis scripts, so a new
+# dump cannot be committed by accident. Adding a file here needs a new ! line.
+/re/*
+!/re/BRIEF.md
+!/re/REPORT.md
+!/re/blocks_encode.py
+!/re/dis.sh
+!/re/fn.py
+!/re/lumi_arm.py
+!/re/peek.py
+!/re/sym.py
+
+# LittleFoot sources are vendor code: never redistributed (SPEC §2 rule 5).
+*.littlefoot
 
 # --- Build output ---
 /core/build/

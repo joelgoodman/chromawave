@@ -1,8 +1,11 @@
-# roli — project notes for agents
+# Chromawave — project notes for agents
 
-Hardware-independent expressive-controller software for ROLI LUMI Keys and other
-4D/5D / multi-part MIDI controllers. This repo is the **clean** side: no proprietary
-content, no patched binaries.
+Chromawave is an open-source instrument (standalone app + DAW plugin) for any MIDI or
+MPE controller: its own sound engine with SFZ import, chords, arpeggios, scales and user
+presets, using per-note expression from controllers that have it. Device support is
+data (profiles in `core/profiles/`); the LUMI Keys and the Orchid are the devices
+measured so far. Start with `README.md` for status. This repo is the **clean** side: no
+proprietary content, no patched binaries.
 
 ## Read first
 
@@ -11,7 +14,7 @@ content, no patched binaries.
   work packages with file ownership.
 - `docs/EXPRESSION-MODEL.md` — the canonical capability model. Design against this,
   not against one device.
-- `docs/PROTOCOL.md` — measured LUMI protocol: framing, checksum, arming, MPE behaviour.
+- `docs/PROTOCOL.md` — measured LUMI SysEx protocol: framing, checksum, arming, MPE behaviour.
 - `docs/DEVICE-MODEL.md` — what the LUMI physically is (4D, not 5D).
 - `docs/PHASE0-preserve.md` — what was archived and why.
 - `docs/BLOCKS-SERVER.md` — ROLI's local TCP interface (read-only reference).
@@ -40,12 +43,16 @@ captures/   timestamped JSONL captures; the regression corpus
 docs/       protocol, device model, expression model, preservation record
 re/         static analysis of ROLI's driver
 tools/      capture, analyse, encode/send, arming, blocks-server client
-core/       header-only C++20 expression core (sysex, arming, input, router) + tests
+core/       header-only C++20 expression core (sysex, arming, input, router, harmony,
+            profiles) + tests
+engine/     sound engine: voices, oscillators, SFZ import, presets + tests
+app/        app / plugin shell (WP-4 spike)
 ```
 
 ## Tools
 
 ```
+tools/check.sh                      # build + every test + baselines (what CI runs)
 .venv/bin/python tools/lumi_capture.py --list
 .venv/bin/python tools/lumi_capture.py --out captures/x.jsonl --seconds 15
 .venv/bin/python tools/lumi_analyze.py captures/x.jsonl

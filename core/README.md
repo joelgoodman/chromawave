@@ -14,6 +14,9 @@ Design contract: `../docs/EXPRESSION-MODEL.md`. Protocol facts: `../docs/PROTOCO
 | `chromawave/arming.hpp` | activation state machine, `endAPIMode` keepalive |
 | `chromawave/input.hpp` | MIDI → canonical, one adapter driven by capabilities |
 | `chromawave/router.hpp` | canonical → MPE / poly-AT / plain MIDI |
+| `chromawave/harmony.hpp` | scale quantise, chords, arpeggiator on `NoteEvent`s (`../docs/HARMONY.md`) |
+| `chromawave/profile.hpp` | device profiles as JSON data: `profile::parse`, `Registry::match`, `applyRoles` |
+| `chromawave/json.hpp` | strict JSON reader over vendored jsmn (`third_party/jsmn/`) |
 
 ## Build and test
 
@@ -23,8 +26,11 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
-`test_core` is dependency-free: 45 checks, with expected bytes taken from the
-capture corpus (`../captures/`), not from the implementation.
+Four dependency-free test binaries, expected values taken from the capture corpus
+(`../captures/`), not from the implementation: `test_core` (45 checks), `test_harmony`
+(143), `test_json` (49) and `test_profile` (104, loads `profiles/*.json` and replays the
+baselines through them). The counts are enforced by `../tools/check.sh`; the table in
+`../CLAUDE.md` is the source of truth if they change.
 
 ## Replay real captures
 
@@ -53,7 +59,10 @@ it shows up as a count or an unmatched note id, not as a unit-test opinion.
 
 ## Not here yet
 
-* Device profile registry (profiles are currently constructed in tests/replay).
+* An S49 profile (waits on captures, SPEC WP-6). Whether a generic profile for other
+  controllers is needed is undecided (`../docs/RELEASE-READINESS.md` §5).
 * Config writes (`0x76` addressing still unresolved).
 * LED frames (`0x30`/`0x50`, `10 02`) — decode before writing anything.
-* App shell / plugin (SPEC WP-4); that consumes this core, it does not live in it.
+
+The app shell / plugin is `../app/` (SPEC WP-4, a spike so far); it consumes this core
+and does not live in it.

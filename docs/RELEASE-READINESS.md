@@ -4,7 +4,10 @@ A checklist of what ships, what must never ship, and the evidence for each item.
 Owner: WP-10 (`docs/SPEC.md` §8). This file only records state; fixes to other files
 are listed in §8 for their owners.
 
-Checked 2026-11-27 against commit `d2fb65d` plus this file. Status values:
+Checked 2026-11-27 against commit `d2fb65d` plus this file. Re-checked the same day on
+top of `d15b2d8` for the rows resolved by the docs and repo-hygiene pass (`README.md`,
+`AGENTS.md`, `core/README.md`, ADR 001, PROTOCOL.md §16, `.gitignore`; §3, §6 and §8);
+other rows were not re-checked. Status values:
 
 * **met**: evidence in the repo shows it holds today.
 * **not met**: evidence shows it does not hold, or required work has not been done.
@@ -93,9 +96,9 @@ Sources of the rules: SPEC §2 rules 4-6, CLAUDE.md, `docs/PHASE0-preserve.md`
 |---|---|---|---|
 | imaged ROLI/FXpansion apps (`archive/apps/…`, `archive/ROLI Hardware Driver`) | met | `.gitignore` line 3 `/archive/*`, line 4 keeps only `SHA256SUMS.txt`; `git check-ignore -v --no-index "archive/ROLI Hardware Driver"` matches `.gitignore:3`; `git ls-files archive` = `archive/SHA256SUMS.txt` only | — |
 | `archive/SHA256SUMS.txt` (487 lines of hashes and vendor file paths) | met (tracked by design) | `.gitignore` line 4; it holds hashes and path names, no vendor bytes | keep out of app bundles |
-| ROLI driver binaries and dumps in `re/` (`rhd.bin`, `rhd.arm64`, `text.txt`, `symbols_arm64*.txt`) | met | `.gitignore` lines 8-12; `git check-ignore` matches each; not in `git ls-files` | the ignore list names files one by one, so a new dump with another name in `re/` would be tracked (§8) |
+| ROLI driver binaries and dumps in `re/` (`rhd.bin`, `rhd.arm64`, `text.txt`, `symbols_arm64*.txt`) | met | `.gitignore` ignores `/re/*` and re-includes only the 8 tracked files (`git ls-files re`) by name; `git check-ignore -v --no-index` matches each dump name and a new dummy file in `re/` to `/re/*`; `git ls-files -ci --exclude-standard` is empty (no tracked file is ignored) | a new tracked file in `re/` needs its own `!` line in `.gitignore` |
 | ROLI firmware images | met | none found on disk either (`docs/PHASE0-preserve.md`: "No `.bin`/`.hex`/`.dfu` device image has been found"); none tracked | — |
-| `.littlefoot` sources | met | `git rev-list --objects --all` lists no `.littlefoot` path in any commit; `archive/SHA256SUMS.txt` names 70 `.littlefoot` paths but contains only their hashes | `.gitignore` has no global `*.littlefoot` rule (§8) |
+| `.littlefoot` sources | met | `git rev-list --objects --all` lists no `.littlefoot` path in any commit; `archive/SHA256SUMS.txt` names 70 `.littlefoot` paths but contains only their hashes; `.gitignore` has a global `*.littlefoot` rule (`git check-ignore -v --no-index` on a dummy `docs/x.littlefoot` matches it) | — |
 | ROLI sound content (Studio Player / Equator2 / Studio Drums content, ROLI presets, the sampled `/Volumes/MakeBox/ROLI Capture` set) | met | no audio or preset files tracked; ADR 001: "ROLI presets and content are never loaded or copied"; the MakeBox set is on an external volume, referenced only by path in `docs/PHASE0-preserve.md` | never use those recordings as engine test fixtures or bundled content |
 | anything from `../tech-stuff` | met as far as the repo shows | `git grep -i tech-stuff` hits only the rule text in AGENTS.md, CLAUDE.md, SPEC, CHARACTER.md and `docs/PHASE0-preserve.md`; that directory was not read for this checklist | — |
 | vendor material in git history | met | `git log --all --diff-filter=D` lists no deleted files (nothing was committed then removed); the largest blobs in history are `dr_wav.h` (347,697 B) and `captures/005_studio_mode_bend_long.jsonl` (208,758 B) | — |
@@ -161,12 +164,12 @@ not ROLI's product. Product name: Chromawave (`LICENSE`, `core/CMakeLists.txt`
 
 | item | status | evidence | remains |
 |---|---|---|---|
-| product and library names contain no vendor mark | met | `chromawave_core`, `chromawave_engine`, preset `"format": "chromawave-preset"` (`docs/PRESET-FORMAT.md` line 159 records the rename from `roli-preset`) | — |
+| product and library names contain no vendor mark | met | `chromawave_core`, `chromawave_engine`, preset `"format": "chromawave-preset"` (`docs/PRESET-FORMAT.md` §9 records the rename from `roli-preset`) | — |
 | vendor names used only to name the hardware (nominative use) | met in code | profile id `roli-lumi-keys`, `sysex.hpp` "ROLI packet builder", `tools/lumi_capture.py` docstring all identify hardware or protocol | — |
-| no top-level `README.md` | not met | `git ls-files` has only `core/README.md`; the repo's first page today is `AGENTS.md` | a README needs: the product name, what it is (an instrument for any MPE / MIDI controller), a licence pointer |
-| `AGENTS.md` presents the project as "roli" | not met | line 1 `# roli — project notes for agents`; line 3 "software for ROLI LUMI Keys and other …" | retitle to Chromawave; describe LUMI as one supported device |
-| ADR 001 example still uses `"format": "roli-preset"` | not met (minor) | `docs/adr/001-preset-format.md` line 47; superseded in PRESET-FORMAT.md line 159 | update or annotate the ADR example |
-| `core/README.md` is stale | not met (minor, not naming) | "Not here yet: Device profile registry" although `profile.hpp` and `core/profiles/` exist (WP-1 partly met) | update |
+| top-level `README.md` | met | `README.md`: name, what it is (an instrument for any MIDI / MPE controller), pre-release status with each capability pointing at its test or doc, devices as a status table, build and test commands, layout, licence pointer (`LICENSE`, `THIRD_PARTY_NOTICES`), contribution rules | keep its status section in step with SPEC §8 |
+| `AGENTS.md` presents the project as Chromawave | met | line 1 `# Chromawave — project notes for agents`; the intro describes an instrument for any MIDI or MPE controller, with LUMI and Orchid as the measured devices; the layout block lists `engine/` and `app/` | — |
+| ADR 001 example uses the old `"format": "roli-preset"` | met (annotated) | `docs/adr/001-preset-format.md` keeps the original example under a dated note (2026-11-27) pointing to `"chromawave-preset"` and PRESET-FORMAT.md §9; `engine/tests/test_preset.cpp` checks that `"roli-preset"` is rejected | — |
+| `core/README.md` is current | met (not naming) | the header table lists `harmony.hpp`, `profile.hpp`, `json.hpp`; all four core test binaries with their counts; "Not here yet" no longer lists the profile registry and points to `app/` for the shell | — |
 | VST / AU logo and trademark conditions | unknown | ADR 003 gate row 7 open | resolve with WP-4 |
 
 ---
@@ -198,12 +201,12 @@ not.
 
 Recorded here for their owners; WP-10 did not edit them.
 
-1. **`.gitignore`** (owner unassigned in SPEC §8): add global `*.littlefoot`, and
-   ignore `re/*` except the tracked findings and scripts, so a new dump in `re/`
-   cannot be committed by accident.
-2. **Top-level `README.md`** (new, owner unassigned): name, one-line description,
-   licence pointer.
-3. **`AGENTS.md`**: retitle from "roli" to Chromawave; layout block lacks `engine/`.
+1. ~~**`.gitignore`**: add global `*.littlefoot`, and ignore `re/*` except the tracked
+   findings and scripts.~~ Done 2026-11-27 (§3).
+2. ~~**Top-level `README.md`**: name, one-line description, licence pointer.~~ Done
+   2026-11-27 (§6).
+3. ~~**`AGENTS.md`**: retitle from "roli" to Chromawave; layout block lacks `engine/`.~~
+   Done 2026-11-27 (§6).
 4. **`core/profiles/roli-lumi-keys.json`** (WP-1): `lights: PER_KEY_WRITABLE` has no
    write evidence; either cite one when WP-2 produces it or mark it a hypothesis in
    `notes`. The same applies to `docs/EXPRESSION-MODEL.md` §3 and SPEC §6's example.
@@ -217,12 +220,15 @@ Recorded here for their owners; WP-10 did not edit them.
 8. **`CLAUDE.md`**: the baseline table lacks `test_engine` 231, `test_voices` 84,
    `test_osc` 82, which `tools/check.sh` enforces; `tools/check.sh`'s header says the
    two tables must be updated together.
-9. **`core/README.md`**: remove "Device profile registry" from "Not here yet".
-10. **`docs/adr/001-preset-format.md`**: example `"format": "roli-preset"`.
+9. ~~**`core/README.md`**: remove "Device profile registry" from "Not here yet".~~ Done
+   2026-11-27 (§6).
+10. ~~**`docs/adr/001-preset-format.md`**: example `"format": "roli-preset"`.~~ Annotated
+    2026-11-27 (§6).
 11. **`engine/third_party/dr_wav/dr_wav_impl.c`**: our code inside `third_party/`;
     either move it next to `sample.hpp` or note it in `SOURCE.md`.
-12. **`docs/PROTOCOL.md` §16**: item 1 ("Checksum algorithm") is stale; §7 records it
-    as solved on 1388/1388 messages.
+12. ~~**`docs/PROTOCOL.md` §16**: item 1 ("Checksum algorithm") is stale; §7 records it
+    as solved on 1388/1388 messages.~~ Done 2026-11-27: item 1 marked resolved, citing
+    §7 and a re-check over the current corpus (2793 messages, 0 failures).
 13. **Personal paths** (§3): the home-directory paths in `re/` are an owner decision (serial numbers are done).
 
 ---

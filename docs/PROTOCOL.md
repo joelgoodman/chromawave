@@ -337,7 +337,10 @@ documents the correct builder (`re/blocks_encode.py` now encodes it).
 
 ## 16. Open questions
 
-1. Checksum algorithm (need more samples, especially 70-byte and `0x50` frames).
+1. ~~Checksum algorithm.~~ Resolved in §7: the algorithm from ROLI's ISC-licensed
+   `roli_blocks_basics`, verified on 1388/1388 messages. Re-checked 2026-11-27 with
+   §7's formula over every `F0 00 21 10 77` message in `captures/*.jsonl`: 2793
+   messages, 0 failures.
 2. What the 70-byte dump at port-open contains.
 3. Where the device's current glide/slide config lives, and how to read/write it.
 4. Whether LED frames are `0x50`-class messages (they did not appear without an app
