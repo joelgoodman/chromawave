@@ -44,6 +44,8 @@ it before non-trivial work. `AGENTS.md` holds the same ground rules in short for
 
 ## Commands
 
+Everything at once, from the repo root (what CI runs): `tools/check.sh`.
+
 Core (header-only C++20, CMake ≥ 3.20, run from `core/`):
 
 ```bash
@@ -83,7 +85,10 @@ Python tools (macOS CoreMIDI via `rtmidi`/`mido`, use the repo venv):
 
 ### Definition of done for any change
 
-- Build + `ctest` pass.
+- `tools/check.sh` passes: it builds core + engine, runs every test binary and enforces
+  the table below (CI runs it on macOS and Ubuntu, `.github/workflows/ci.yml`). Counts must
+  match exactly, so when you add checks, update this table and `BASELINES` in
+  `tools/check.sh` in the same change.
 - New behaviour has at least one check whose expected value comes from a capture, not
   from the implementation.
 - Replay counts still match for affected captures. Known-good baselines (do not regress):
@@ -94,6 +99,8 @@ Python tools (macOS CoreMIDI via `rtmidi`/`mido`, use the repo venv):
 | `test_harmony` | 143 checks, 0 failures |
 | `test_json` | 49 checks, 0 failures |
 | `test_profile` | 93 checks, 0 failures |
+| engine `test_engine` | 231 checks, 0 failures |
+| engine `test_voices` | 84 checks, 0 failures |
 | engine `test_preset` | 88 checks, 0 failures |
 | `chromawave_replay captures/029_cold_confirm.jsonl --device lumi` | 112 messages → 112 events |
 | `chromawave_replay captures/002_slide_glide.jsonl --device lumi` | 578 events, 562 with `press=` |

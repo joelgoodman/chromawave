@@ -1,0 +1,30 @@
+# WP-9: build core + engine, run every test, enforce the CLAUDE.md baselines.
+# All checks run against files in captures/ and docs/; nothing touches hardware.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          cmake --version | head -1
+          c++ --version | head -1
+      - name: Build, test, check baselines
+        run: tools/check.sh
