@@ -25,6 +25,7 @@ core   test_profile  93
 engine test_engine   231
 engine test_voices   84
 engine test_preset   88
+engine test_osc      82
 "
 
 failed=0

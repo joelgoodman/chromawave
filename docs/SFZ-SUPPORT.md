@@ -168,9 +168,38 @@ Applying the metadata (`resolveSamples`):
 
 ## 5. Built-in generators
 
-`sample=*silence` is supported (the region plays nothing). `*sine`, `*saw`, `*square`,
-`*triangle` / `*tri` and `*noise` are reported until the oscillator voice source exists
-(ADR 002 build step 4). After that they map onto it.
+The reference lists `*sine`, `*saw`, `*square`, `*triangle`, `*tri` ("an alias for
+triangle"), `*noise` and `*silence` as values of `sample`, and notes that engines may add
+others (/opcodes/sample/). It says nothing about their pitch, level, length or noise colour,
+so everything below except the names is **ours**.
+
+| value | plays |
+|---|---|
+| `*silence` | nothing; the region exists (for example to be triggered) but makes no sound |
+| `*sine` | sine |
+| `*saw` | rising sawtooth, band-limited with PolyBLEP |
+| `*square` | square, 50 % duty, band-limited with PolyBLEP |
+| `*triangle`, `*tri` | triangle, band-limited with PolyBLAMP |
+| `*noise` | white noise, uniform on [−1, 1), unpitched |
+| any other `*name` | nothing; reported as `unsupported_opcode` on `sample` |
+
+Generators are the engine's oscillator source (ADR 002 build step 4). They use the same
+voice core as samples: envelope, filter, velocity, pan, `expression` mappings.
+
+* **Pitch.** With no shift, a generator sounds at the equal-tempered frequency of its
+  `pitch_keycenter` (default 60, so key 69 plays 440 Hz), as a sample sounds at its root.
+  `pitch_keytrack`, `transpose`, `tune` and glide act as they do for samples.
+* **Level.** Peak 1 before velocity and `volume`: sine RMS 0.707, saw and triangle 0.577,
+  square 1.0.
+* **Phase.** Each voice starts at phase 0. Each noise voice has its own seed, so a chord of
+  noise is not one signal twice.
+* **Length.** A generator has no frames. It sounds until its release ends. `offset`, `end`,
+  `loop_mode`, `loop_start` and `loop_end` do not apply: they are reported as
+  `unsupported_opcode` and reset. `end=-1` still means the region never plays.
+
+Aliasing, measured at 2929.7 Hz and 48 kHz (`test_osc`): saw −27.8 dB and square −28.4 dB
+of non-harmonic power, against −11.1 and −12.8 dB for the naive waveforms; triangle
+−47.3 dB against −35.1 dB.
 
 ## 6. Deferred (reported on load)
 
@@ -219,6 +248,9 @@ value used instead. The report is plain data. The UI shows it through the messag
   test inputs and not committed. Before any of them is added to the repo, its own licence
   file is checked.
 * Every fixture asserts the full load report as well as the translated model.
+* Generators (§5): `engine/tests/test_osc.cpp` checks pitch against equal temperament,
+  level and shape against the ideal waveforms, aliasing against a naive oscillator, and
+  replays 005 (glide) and 002 (pressure) through an oscillator voice.
 
 ## Resolved questions (2026-11-27)
 

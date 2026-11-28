@@ -1,4 +1,6 @@
-// Sound engine (WP-11, ADR 002): sample voices driven by canonical NoteEvents.
+// Sound engine (WP-11, ADR 002): voices driven by canonical NoteEvents. A voice's
+// source is a sample or an oscillator (SFZ built-in generators, SFZ-SUPPORT §5); both
+// share the envelope, filter, pitch and expression code below.
 //
 // Threading: prepare() and setInstrument() allocate and must not run on the audio
 // thread. noteEvent() and render() never allocate or lock (checked by test_voices).
@@ -149,7 +151,10 @@ private:
         int noteId = -1;
         int region = -1;
         const sfz::Region* r = nullptr;
-        const sample::SampleData* s = nullptr;
+        const sample::SampleData* s = nullptr;   // null for a generator
+        sfz::Generator gen = sfz::Generator::None;
+        double phase = 0.0;         // oscillator phase in cycles, [0, 1)
+        std::uint32_t noise = 1;    // xorshift32 state, never 0
         double notePitch = 0.0;     // key pitch from the note-on
         double pos = 0.0;           // frame position in the sample
         Stage stage = Stage::Attack;
@@ -179,7 +184,8 @@ private:
 
     bool matches(std::size_t i, const sfz::Region& r, int key, int vel, sfz::Trigger trig) {
         if (!r.plays || !r.keyTriggered || r.trigger != trig) return false;
-        if (r.sampleIndex < 0) return false;   // *silence and unresolved samples make no sound
+        // *silence and unresolved samples make no sound.
+        if (r.sampleIndex < 0 && r.generator == sfz::Generator::None) return false;
         if (key < r.lokey || key > r.hikey || vel < r.lovel || vel > r.hivel) return false;
         if (r.seqLength > 1) {
             int n = seqCounters_[i]++;
@@ -200,7 +206,11 @@ private:
             v.noteId = id;
             v.region = static_cast<int>(i);
             v.r = &r;
-            v.s = &in_->samples[static_cast<std::size_t>(r.sampleIndex)];
+            v.gen = r.generator;
+            if (v.gen == sfz::Generator::None)
+                v.s = &in_->samples[static_cast<std::size_t>(r.sampleIndex)];
+            // Each voice's noise starts from its own seed (ours): chords are not one signal.
+            v.noise = static_cast<std::uint32_t>(serial_ * 2654435761u) | 1u;
             v.notePitch = pitch;
             v.pos = static_cast<double>(r.offset);
             v.releaseSeconds = r.ampegRelease;
@@ -237,7 +247,7 @@ private:
         if (e.id < 0) return;
         for (auto& v : voices_) {
             if (!v.active || v.noteId != e.id || v.releasing) continue;
-            if (v.r->loopMode == sfz::LoopMode::OneShot) continue;
+            if (v.r->loopMode == sfz::LoopMode::OneShot) continue;   // never set on generators
             v.lift = e.lift;
             if (map_.lift.target == Target::AmpRelease) {
                 const float x = shape(map_.lift.curve, *e.lift);
@@ -403,14 +413,19 @@ private:
         v.resonance.advance();
         if (v.gainDb.advance()) v.gainLin = static_cast<float>(std::pow(10.0, v.gainDb.cur / 20.0));
 
-        // Read, filter, apply gain and pan.
-        const auto& s = *v.s;
-        float l = read(s, v.pos, 0);
-        float rr = s.channels > 1 ? read(s, v.pos, 1) : l;
+        // Read the source, filter, apply gain and pan.
+        float l = 0.0f, rr = 0.0f;
+        if (v.gen != sfz::Generator::None) {
+            l = rr = oscillator(v);
+        } else {
+            l = read(*v.s, v.pos, 0);
+            rr = v.s->channels > 1 ? read(*v.s, v.pos, 1) : l;
+        }
         if (v.hasFilter) { l = filter(v, 0, l); rr = filter(v, 1, rr); }
         const float amp = v.level * v.gain * v.gainLin;
         outL = l * amp * v.panL;
         outR = rr * amp * v.panR;
+        if (v.gen != sfz::Generator::None) return;   // runs until its release ends
 
         // Sample position.
         const double ratio = std::pow(2.0, semitoneShift(v) / 12.0) * v.s->sampleRate / rate_;
@@ -426,6 +441,54 @@ private:
             const std::uint64_t last = r.end ? *r.end : (v.s->frames ? v.s->frames - 1 : 0);
             if (v.pos > static_cast<double>(last)) v.active = false;
         }
+    }
+
+    // PolyBLEP: the two-sample polynomial residual of a band-limited step of height 2
+    // (-1 to +1), for a discontinuity at phase 0 (Välimäki & Huovilainen, "Antialiasing Oscillators in
+    // Subtractive Synthesis", IEEE Signal Processing Magazine, 2007).
+    static double polyBlep(double t, double dt) {
+        if (t < dt) { const double x = t / dt; return x + x - x * x - 1.0; }
+        if (t > 1.0 - dt) { const double x = (t - 1.0) / dt; return x * x + x + x + 1.0; }
+        return 0.0;
+    }
+    // PolyBLAMP: its integral, the residual for a change in slope of 2 per sample at
+    // phase 0: twice the unit-slope (1 - d)^3 / 6 of Esqueda, Välimäki & Bilbao,
+    // "Rounding Corners with BLAMP", DAFx-16.
+    static double polyBlamp(double t, double dt) {
+        if (t < dt) { const double x = t / dt - 1.0; return -x * x * x / 3.0; }
+        if (t > 1.0 - dt) { const double x = (t - 1.0) / dt + 1.0; return x * x * x / 3.0; }
+        return 0.0;
+    }
+
+    // One sample of the voice's generator, peak level 1, then the phase advances.
+    // At zero shift a generator sounds at its pitch_keycenter's equal-tempered
+    // frequency, as a sample sounds at its root (SFZ-SUPPORT §5, ours).
+    float oscillator(Voice& v) const {
+        using G = sfz::Generator;
+        if (v.gen == G::Noise) {   // white, uniform on [-1, 1)
+            std::uint32_t x = v.noise;
+            x ^= x << 13; x ^= x >> 17; x ^= x << 5;
+            v.noise = x;
+            return static_cast<float>(static_cast<double>(x) / 2147483648.0 - 1.0);
+        }
+        const double hz = 440.0 * std::pow(2.0, (v.r->pitchKeycenter - 69 + semitoneShift(v)) / 12.0);
+        const double dt = std::min(hz / rate_, 0.5);
+        const double t = v.phase;
+        const double half = t < 0.5 ? t + 0.5 : t - 0.5;   // phase of the mid-cycle edge
+        double y = 0.0;
+        switch (v.gen) {
+            case G::Sine: y = std::sin(2.0 * 3.14159265358979323846 * t); break;
+            case G::Saw: y = 2.0 * t - 1.0 - polyBlep(t, dt); break;
+            case G::Square: y = (t < 0.5 ? 1.0 : -1.0) + polyBlep(t, dt) - polyBlep(half, dt); break;
+            case G::Triangle:   // slope changes by 8 per cycle (8*dt per sample) at both corners
+                y = (t < 0.5 ? 4.0 * t - 1.0 : 3.0 - 4.0 * t) +
+                    4.0 * dt * (polyBlamp(t, dt) - polyBlamp(half, dt));
+                break;
+            default: break;
+        }
+        v.phase += dt;
+        if (v.phase >= 1.0) v.phase -= 1.0;
+        return static_cast<float>(y);
     }
 
     // Pitch shift relative to the sample's root, in semitones (SFZ-SUPPORT §3).

@@ -62,9 +62,10 @@ in `core/tests/test_core.cpp`); `test_harmony` is the same style for
 There is no per-test filter — comment out calls in `main`
 if you need to isolate one.
 
-Engine (WP-11, run from `engine/`): same CMake commands; three test binaries, same `CHECK`
+Engine (WP-11, run from `engine/`): same CMake commands; four test binaries, same `CHECK`
 style: `./build/test_engine` (SFZ loader + WAV decoding), `./build/test_voices` (voices,
-expression, capture replay of 002 and 005, no-allocation check) and `./build/test_preset`
+expression, capture replay of 002 and 005, no-allocation check), `./build/test_osc`
+(oscillator source: the SFZ built-in generators `*sine` etc., SFZ-SUPPORT §5) and `./build/test_preset`
 (preset reader, `engine/include/chromawave/engine/preset.hpp`; reads the examples out of
 `docs/PRESET-FORMAT.md` and `docs/HARMONY.md`, so keep those examples valid). The SFZ loader is
 `engine/include/chromawave/engine/sfz.hpp` (contract `docs/SFZ-SUPPORT.md`); voices and
@@ -102,6 +103,7 @@ Python tools (macOS CoreMIDI via `rtmidi`/`mido`, use the repo venv):
 | engine `test_engine` | 231 checks, 0 failures |
 | engine `test_voices` | 84 checks, 0 failures |
 | engine `test_preset` | 88 checks, 0 failures |
+| engine `test_osc` | 82 checks, 0 failures |
 | `chromawave_replay captures/029_cold_confirm.jsonl --device lumi` | 112 messages → 112 events |
 | `chromawave_replay captures/002_slide_glide.jsonl --device lumi` | 578 events, 562 with `press=` |
 | `chromawave_replay captures/034_orchid_bidir.jsonl --device orchid` | 18 events, every note-off `id >= 0` |

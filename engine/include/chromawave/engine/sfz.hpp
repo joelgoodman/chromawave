@@ -23,6 +23,9 @@ namespace chromawave::sfz {
 enum class Trigger { Attack, Release };
 enum class LoopMode { NoLoop, OneShot, LoopContinuous, LoopSustain };
 enum class FilterType { Lpf1p, Hpf1p, Lpf2p, Hpf2p, Bpf2p, Brf2p };
+// Built-in generators played by the oscillator source (SFZ-SUPPORT §5). None means the
+// region plays a sample file, or *silence.
+enum class Generator { None, Sine, Saw, Square, Triangle, Noise };
 
 struct Region {
     std::string sample;                 // default_path + sample, '/' separators
@@ -48,6 +51,7 @@ struct Region {
     std::optional<float> cutoff;        // unset = no filter
     float resonance = 0.0f;
     int sampleIndex = -1;               // into Instrument::samples, after resolveSamples
+    Generator generator = Generator::None;
     std::string file;                   // where the <region> header is
     int line = 0;
 };
@@ -381,8 +385,29 @@ private:
         r.line = regionLoc_.line;
         for (const auto* list : {&global_, &master_, &group_, &region_})
             for (const auto& op : *list) apply(r, op);
+        if (r.generator != Generator::None) dropFrameOpcodes(r);
         regions_.push_back(std::move(r));
         level_ = Level::None;
+    }
+
+    // A generator has no frames: offset, end and loops do not apply (SFZ-SUPPORT §5,
+    // ours). They are reported and reset; end=-1 still silences the region.
+    void dropFrameOpcodes(Region& r) {
+        for (const auto* list : {&global_, &master_, &group_, &region_})
+            for (const auto& op : *list) {
+                const auto& n = op.name;
+                if (n == "end" && op.value == "-1") continue;
+                const char* canon = n == "offset" ? "offset" : n == "end" ? "end"
+                                  : (n == "loop_mode" || n == "loopmode") ? "loop_mode"
+                                  : (n == "loop_start" || n == "loopstart") ? "loop_start"
+                                  : (n == "loop_end" || n == "loopend") ? "loop_end" : nullptr;
+                if (canon) report_.add(ReportKind::UnsupportedOpcode, canon, op.value, "", op.loc);
+            }
+        r.offset = 0;
+        r.end.reset();
+        r.loopMode.reset();
+        r.loopStart.reset();
+        r.loopEnd.reset();
     }
 
     // --- opcode translation --------------------------------------------------
@@ -525,12 +550,19 @@ private:
         std::string v = detail::normalisePath(op.value);
         if (!v.empty() && v[0] == '*') {
             r.sample = v;
-            if (v != "*silence") {   // generators wait for the oscillator source (§5)
+            r.generator = Generator::None;
+            if (v == "*sine") r.generator = Generator::Sine;
+            else if (v == "*saw") r.generator = Generator::Saw;
+            else if (v == "*square") r.generator = Generator::Square;
+            else if (v == "*triangle" || v == "*tri") r.generator = Generator::Triangle;
+            else if (v == "*noise") r.generator = Generator::Noise;
+            else if (v != "*silence") {
                 r.plays = false;
                 report_.add(ReportKind::UnsupportedOpcode, "sample", op.value, "", op.loc);
             }
             return;
         }
+        r.generator = Generator::None;
         bool absolute = (!v.empty() && v[0] == '/') ||
                         (v.size() > 1 && v[1] == ':');  // drive letter, e.g. C:/
         if (absolute) {

@@ -274,8 +274,9 @@ static void testSampleSources() {
     CHECK(in.regions.size() == 4);
     if (in.regions.size() != 4) return;
     CHECK(in.regions[0].sample == "*silence" && in.regions[0].plays);
-    CHECK(!in.regions[1].plays);   // generators wait for the oscillator source (§5)
-    CHECK(find(in, ReportKind::UnsupportedOpcode, "sample") != nullptr);
+    // Generators play through the oscillator source (§5); test_osc covers the sound.
+    CHECK(in.regions[1].plays && in.regions[1].generator == Generator::Sine);
+    CHECK(find(in, ReportKind::UnsupportedOpcode, "sample") == nullptr);
     CHECK(!in.regions[2].plays && !in.regions[3].plays);
     const auto* e = find(in, ReportKind::RejectedPath, "sample");
     CHECK(e != nullptr);
