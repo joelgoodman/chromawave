@@ -5,8 +5,10 @@ Decision: [ADR 001](adr/001-preset-format.md) · Sound layer: [SFZ-SUPPORT.md](S
 (`engine/include/chromawave/engine/engine.hpp`, tests in `engine/tests/test_voices.cpp`).
 The reader and validator are `chromawave::engine::preset::parse`
 (`engine/include/chromawave/engine/preset.hpp`, tests in `engine/tests/test_preset.cpp`,
-which load §1's example straight from this file). Not implemented yet: saving (so
-unknown keys are reported but not yet kept), and applying fallbacks (§6) in the engine.
+which load §1's example straight from this file). Fallbacks (§6) are applied by
+`chromawave::engine::preset::resolve` (`engine/include/chromawave/engine/fallback.hpp`,
+tests in `engine/tests/test_fallback.cpp`). Not implemented yet: saving (so unknown keys
+are reported but not yet kept).
 
 A preset is a small JSON document. It names a sound and says how the player's per-note
 expression shapes that sound. It never mentions a device or MIDI. Expression sources
@@ -138,7 +140,31 @@ Each dimension on a controller is native, emulated or absent
   not per-note expression, and the UI says so.
 
 Global controls are not part of `NoteEvent`. The host passes them to the engine
-separately, and the engine does not implement fallbacks yet.
+separately (`Engine::setGlobal`, or `controlChange` for a raw CC1 / CC11 message).
+
+How this is applied. `preset::resolve(preset, capabilities)` turns a preset and the
+device's declared `Capabilities` into the `ExpressionMap` the engine plays: each mapping
+keeps its target, amount and curve and gets a source (per-note, off, mod wheel or
+expression). The decision uses the capabilities only, never a device name. Rules where
+the text above is silent:
+
+* A dimension is present when its capability names a per-note source: press `POLY_AT`,
+  `CHANNEL_AT` or `BOTH`; glide `PER_NOTE_BEND`; slide `PER_NOTE_TIMBRE`; lift
+  `NOTE_OFF_VELOCITY`. `GLOBAL_WHEEL` and `GLOBAL_CC` are global controls, not per-note
+  values, so the dimension counts as absent and its fallback applies
+  (`docs/EXPRESSION-MODEL.md` §0.3). Capabilities have no emulated state yet, so present
+  means native **(ours)**.
+* An absent dimension with `fallback: "none"` ignores per-note values even when events
+  carry them. The core reports a lift on every note-off, so on a device without
+  `NOTE_OFF_VELOCITY` the release stays at its base (capture `034_orchid_bidir.jsonl`:
+  note-offs `80 nn 00` would otherwise halve it) **(ours)**.
+* Until the host has sent a value for a global control, a mapping that falls back to it
+  has no value and its target stays at its base **(ours)**.
+* `lift` reads its fallback control once, at the note-off, like the per-note lift
+  **(ours)**.
+* For `glide`, the control's 0–1 value takes the place of the bend in semitones:
+  pitch = note + amount · x, with no curve **(ours)**.
+* `controlChange` takes CC1 and CC11 from any channel **(ours)**.
 
 ## 7. Smoothing
 

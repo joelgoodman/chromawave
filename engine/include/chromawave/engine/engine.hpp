@@ -27,11 +27,21 @@ namespace chromawave::engine {
 enum class Target { None, AmpGain, Pitch, FilterCutoff, FilterResonance, AmpRelease };
 enum class Curve { Linear, Square, Sqrt };
 
+// Where a mapping reads its value (PRESET-FORMAT §6). PerNote reads the NoteEvent field;
+// Off is an absent dimension with fallback "none" (the target stays at its base);
+// ModWheel / Expression read that global control (CC1 / CC11, 0-1) for every note.
+// preset::resolve (fallback.hpp) picks one from the preset and the device's capabilities.
+enum class Source { PerNote, Off, ModWheel, Expression };
+
+// Global controls the host passes in separately (they are not part of NoteEvent, §6).
+enum class GlobalControl { ModWheel, Expression };
+
 struct Mapping {
     Target target = Target::None;
     float amount = 0.0f;
     Curve curve = Curve::Linear;
     std::optional<float> baseHz;    // filter.cutoff when the sound has no filter
+    Source source = Source::PerNote;
 };
 
 // strike always uses the sound's own velocity tracking (amp.velocity).
@@ -71,6 +81,14 @@ public:
 
     void setExpression(const ExpressionMap& m) {
         map_ = m;
+        for (auto& v : voices_) if (v.active) retarget(v, false);
+    }
+
+    // Latest value of a global control, 0-1. Never allocates (audio thread). Until the
+    // host sets one, a mapping that falls back to it has no value: its target stays at
+    // base (ours, PRESET-FORMAT §6).
+    void setGlobal(GlobalControl c, float value) {
+        (c == GlobalControl::ModWheel ? modWheel_ : expression_) = std::clamp(value, 0.0f, 1.0f);
         for (auto& v : voices_) if (v.active) retarget(v, false);
     }
 
@@ -248,9 +266,10 @@ private:
         for (auto& v : voices_) {
             if (!v.active || v.noteId != e.id || v.releasing) continue;
             if (v.r->loopMode == sfz::LoopMode::OneShot) continue;   // never set on generators
-            v.lift = e.lift;
-            if (map_.lift.target == Target::AmpRelease) {
-                const float x = shape(map_.lift.curve, *e.lift);
+            // Lift is read once, at the note-off, whatever its source (ours, §6).
+            v.lift = read(map_.lift, e.lift);
+            if (map_.lift.target == Target::AmpRelease && v.lift) {
+                const float x = shape(map_.lift.curve, *v.lift);
                 v.releaseSeconds = v.r->ampegRelease *
                                    static_cast<float>(std::pow(2.0, map_.lift.amount * (2.0f * x - 1.0f)));
             }
@@ -284,8 +303,20 @@ private:
         }
     }
 
-    // Recomputes every modulated target from the voice's per-note values
-    // (PRESET-FORMAT §5). Absent sources contribute nothing: targets stay at base.
+    // A mapping's value: the per-note one, a global control, or none (PRESET-FORMAT §6).
+    std::optional<float> read(const Mapping& m, const std::optional<float>& perNote) const {
+        switch (m.source) {
+            case Source::PerNote: return perNote;
+            case Source::ModWheel: return modWheel_;
+            case Source::Expression: return expression_;
+            case Source::Off: break;
+        }
+        return std::nullopt;
+    }
+
+    // Recomputes every modulated target from the voice's per-note values or the global
+    // controls its mappings fall back to (PRESET-FORMAT §5, §6). A mapping without a
+    // value contributes nothing: its target stays at base.
     void retarget(Voice& v, bool immediate) {
         const sfz::Region& r = *v.r;
         const int frames = static_cast<int>(std::lround(0.005 * rate_));
@@ -302,16 +333,18 @@ private:
                 default: break;
             }
         };
-        apply(map_.press, v.pressure);
-        apply(map_.slide, v.timbre);
-        apply(map_.lift, v.lift);
+        apply(map_.press, read(map_.press, v.pressure));
+        apply(map_.slide, read(map_.slide, v.timbre));
+        apply(map_.lift, v.lift);   // already read at the note-off
 
         v.hasFilter = r.cutoff.has_value() || baseHz.has_value();
         v.baseCutoff = r.cutoff ? *r.cutoff : baseHz.value_or(0.0f);
         const double cutoff =
             std::clamp(v.baseCutoff * std::pow(2.0, octaves), 10.0, 0.45 * rate_);
-        const double glide = (map_.glide.target == Target::Pitch && v.bendSemis)
-                                 ? static_cast<double>(map_.glide.amount) * *v.bendSemis
+        // A global fallback's 0-1 value stands in for the bend in semitones (ours, §6).
+        const std::optional<float> bendIn = read(map_.glide, v.bendSemis);
+        const double glide = (map_.glide.target == Target::Pitch && bendIn)
+                                 ? static_cast<double>(map_.glide.amount) * *bendIn
                                  : 0.0;
         gain = std::min(gain, 24.0);
         res = std::clamp(res, 0.0, 40.0);
@@ -501,6 +534,7 @@ private:
     double rate_ = 48000.0;
     const sfz::Instrument* in_ = nullptr;
     ExpressionMap map_;
+    std::optional<float> modWheel_, expression_;   // CC1, CC11; unset until the host sends one
     std::vector<Voice> voices_;
     std::vector<NoteRecord> notes_;
     std::vector<int> seqCounters_;
