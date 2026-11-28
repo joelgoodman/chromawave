@@ -5,13 +5,15 @@
   "activation": { "kind": "USER_SELECT_MODE" },
   "capabilities": {
     "press": "NONE", "glide": "NONE", "slide": "NONE", "lift": "NONE",
-    "zones": "MULTI_PART", "lights": "NONE", "harmony": "ON_DEVICE"
+    "zones": "MULTI_PART", "lights": "NONE", "harmony": "ON_DEVICE",
+    "config": "DEVICE_ONLY"
   },
   "channel_roles": { "1": "PERFORMANCE", "2": "BASS", "3": "CHORD", "4": "DRUMS" },
   "evidence": [
     "docs/devices/orchid.md",
+    "docs/EXPRESSION-MODEL.md",
     "captures/usbwatch_orchid.txt",
     "captures/034_orchid_bidir.jsonl"
   ],
-  "notes": "Firmware 4.0.1. Does not enumerate until the user picks a USB mode at boot (usbwatch_orchid.txt). Pitch, velocity and channel only. Each chord is sent on ch1 and ch3 (034)."
+  "notes": "Firmware 4.0.1. Does not enumerate until the user picks a USB mode at boot (usbwatch_orchid.txt). Pitch, velocity and channel only. Each chord is sent on ch1 and ch3 (034). Config DEVICE_ONLY (EXPRESSION-MODEL §3): its settings, USB mode and clock source, are set on the device (orchid.md) and no host write path is known."
 }

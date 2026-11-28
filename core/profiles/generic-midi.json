@@ -1,0 +1,18 @@
+{
+  "id": "generic-midi",
+  "fallback": true,
+  "activation": { "kind": "NONE" },
+  "capabilities": {
+    "press": "NONE", "glide": "GLOBAL_WHEEL", "slide": "NONE", "lift": "NONE",
+    "zones": "SINGLE", "lights": "NONE", "harmony": "HOST_ONLY", "config": "UNKNOWN"
+  },
+  "evidence": [
+    "docs/EXPRESSION-MODEL.md",
+    "docs/devices/orchid.md",
+    "captures/034_orchid_bidir.jsonl",
+    "captures/035_orchid_input_only.jsonl",
+    "captures/002_slide_glide.jsonl",
+    "captures/005_studio_mode_bend_long.jsonl"
+  ],
+  "notes": "Fallback for any MIDI 1.0 keyboard no other profile matches; it never matches by identity. Declares only what the capability model gives an unknown device: activation NONE (EXPRESSION-MODEL §4), the Plain adapter's notes and velocity only (§5), lights NONE (§7), config UNKNOWN (§2). Pitch bend is a channel-wide MIDI 1.0 message, so glide is GLOBAL_WHEEL: never read as per-note bend (005: 81 E0, 0 per-note bends). Channel pressure stays out of notes: press is NONE because the model has no global-press value and CHANNEL_AT would copy one channel value onto every held note (002: 562 D0, 0 pressured notes). Lift is NONE: a note-off velocity byte always exists but need not be meaningful (034: every 8n has velocity 0). Notes pair by (channel, pitch) on any channel (034, 035). No channel roles: a multi-part device such as the Orchid needs its own profile, or its ch3 chord doubles ch1 (034, orchid.md). No transport is declared: the model has no unknown transport."
+}

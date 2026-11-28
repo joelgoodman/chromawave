@@ -4,10 +4,15 @@
 //
 // File shape (all enum values as in SPEC §5.2):
 //   id                    string, required
-//   match                 { vid, pid: "0xHHHH" (both or neither), name_contains }
+//   match                 { vid, pid: "0xHHHH" (both or neither), name_contains }; required
+//                         unless `fallback` is true, and forbidden when it is
+//   fallback              bool, optional. A fallback profile matches no device by identity:
+//                         Registry::match returns it only when no other profile matches
 //   activation            { kind, packet_hex, topology_hex, period_ms }
-//   capabilities          press, glide, slide, lift, zones, lights, harmony: all required,
-//                         so a profile never relies on a default (`config` is accepted, not modelled)
+//   capabilities          press, glide, slide, lift, zones, lights, harmony, config: all
+//                         required, so a profile never relies on a default. `config` is
+//                         EXPRESSION-MODEL §2 (HOST_WRITABLE | DEVICE_ONLY | UNKNOWN); it is
+//                         not in canonical.hpp's Capabilities, so it is kept in Loaded::config
 //   bend_range_semitones  required when glide is PER_NOTE_BEND (no device sends it reliably)
 //   mpe                   { master, member_first, member_last } 1-based, optional
 //   channel_roles         { "1".."16": PERFORMANCE|CHORD|BASS|DRUMS|OTHER }, optional
@@ -29,8 +34,14 @@
 
 namespace chromawave::profile {
 
+/// EXPRESSION-MODEL §2 Config. DEVICE_ONLY: settings exist but the host cannot change
+/// them; UNKNOWN: nothing is known about the device's settings.
+enum class Config { HostWritable, DeviceOnly, Unknown };
+
 struct Loaded {
     DeviceProfile profile;
+    Config config = Config::Unknown;
+    bool fallback = false;                        // used only when nothing else matches
     std::array<std::optional<PartRole>, 16> channelRoles{};
     std::vector<std::uint8_t> keepalivePacket;   // as recorded; Arming builds its own
     std::vector<std::uint8_t> topologyPacket;
@@ -69,7 +80,9 @@ inline constexpr Name<Zones> kZones[] = {
     {"MULTI_PART", Zones::MultiPart}};
 inline constexpr Name<Lights> kLights[] = {
     {"NONE", Lights::None}, {"PASSIVE", Lights::Passive}, {"PER_KEY_WRITABLE", Lights::PerKeyWritable}};
-inline constexpr Name<Harmony> kHarmony[] = {{"HOST_ONLY", Harmony::HostOnly}, {"ON_DEVICE", Harmony::OnDevice}};
+inline constexpr Name<Config> kConfig[] = {
+    {"HOST_WRITABLE", Config::HostWritable}, {"DEVICE_ONLY", Config::DeviceOnly}, {"UNKNOWN", Config::Unknown}};
+inline constexpr Name<Harmony> kHarmony[] ={{"HOST_ONLY", Harmony::HostOnly}, {"ON_DEVICE", Harmony::OnDevice}};
 inline constexpr Name<Activation> kActivation[] = {
     {"NONE", Activation::None_}, {"SEND_KEEPALIVE", Activation::SendKeepalive},
     {"USER_SELECT_MODE", Activation::UserSelectMode}, {"VENDOR_AGENT", Activation::VendorAgent}};
@@ -139,14 +152,21 @@ inline Result parse(std::string_view text) {
 
     Loaded l;
     DeviceProfile& p = l.profile;
-    unknownKeys(root, {"id", "match", "transport", "activation", "capabilities", "bend_range_semitones",
-                       "mpe", "channel_roles", "evidence", "notes"}, "", r.warnings);
+    unknownKeys(root, {"id", "match", "fallback", "transport", "activation", "capabilities",
+                       "bend_range_semitones", "mpe", "channel_roles", "evidence", "notes"}, "", r.warnings);
 
     if (auto* v = root.get("id"); v && v->isString() && !v->string.empty()) p.id = v->string;
     else err("id: required non-empty string");
 
+    if (auto* f = root.get("fallback")) {
+        if (f->isBool()) l.fallback = f->boolean;
+        else err("fallback: must be true or false");
+    }
+
     // match
-    if (auto* m = root.get("match"); m && m->isObject()) {
+    if (l.fallback) {
+        if (root.get("match")) err("match: a fallback profile must not match by identity");
+    } else if (auto* m = root.get("match"); m && m->isObject()) {
         unknownKeys(*m, {"vid", "pid", "name_contains"}, "match.", r.warnings);
         const json::Value* vid = m->get("vid");
         const json::Value* pid = m->get("pid");
@@ -203,6 +223,7 @@ inline Result parse(std::string_view text) {
         if (!lookup(c->get("zones"), kZones, k.zones)) err("capabilities.zones: unknown or missing");
         if (!lookup(c->get("lights"), kLights, k.lights)) err("capabilities.lights: unknown or missing");
         if (!lookup(c->get("harmony"), kHarmony, k.harmony)) err("capabilities.harmony: unknown or missing");
+        if (!lookup(c->get("config"), kConfig, l.config)) err("capabilities.config: unknown or missing");
     } else {
         err("capabilities: required object");
     }
@@ -262,11 +283,25 @@ inline void applyRoles(const Loaded& l, InputAdapter& in) {
 }
 
 /// Matching: VID and PID together win; otherwise the first profile whose name_contains
-/// appears in the port name (CoreMIDI shows names, not always USB ids).
+/// appears in the port name (CoreMIDI shows names, not always USB ids); otherwise the
+/// fallback profile, if one was added. A fallback has no vid/pid/name (parse forbids a
+/// `match` on it), so it can never win either identity pass, whatever the add order.
 class Registry {
 public:
-    void add(Loaded l) { all_.push_back(std::move(l)); }
+    /// False (and not added) for a second fallback: which one applies must not depend
+    /// on load order.
+    bool add(Loaded l) {
+        if (l.fallback && fallback()) return false;
+        all_.push_back(std::move(l));
+        return true;
+    }
     std::size_t size() const { return all_.size(); }
+
+    const Loaded* fallback() const {
+        for (const auto& l : all_)
+            if (l.fallback) return &l;
+        return nullptr;
+    }
 
     const Loaded* match(std::uint16_t vid, std::uint16_t pid, std::string_view name) const {
         if (vid || pid)
@@ -276,7 +311,7 @@ public:
             for (const auto& l : all_)
                 if (!l.profile.nameContains.empty() && name.find(l.profile.nameContains) != std::string_view::npos)
                     return &l;
-        return nullptr;
+        return fallback();
     }
 
 private:

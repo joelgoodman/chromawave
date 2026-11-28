@@ -68,18 +68,18 @@ change by hand — that is the LUMI's current situation with keybed mode.
 
 ## 3. Capability matrix (measured / documented)
 
-| capability | LUMI Keys | Kontrol S49 Mk3 | Orchid |
-|---|---|---|---|
-| transport | USB class-compliant (+BLE MIDI, untested) | USB class-compliant, MIDI 2.0 capable | USB class-compliant |
-| activation | **SEND_KEEPALIVE** (`endAPIMode`, ~5 Hz) — proven | USER_SELECT_MODE (MIDI mode vs NKS) + possible vendor agent | **USER_SELECT_MODE** ("Enable USB MIDI" on each boot) |
-| press | CHANNEL_AT, ~20 Hz | **POLY_AT** (A0) | NONE |
-| glide | **PER_NOTE_BEND**, ±1 st within 48 st range, per-mode gated | GLOBAL_WHEEL | NONE |
-| slide | NONE | GLOBAL_CC (touch strip, CC11 by default) | NONE |
-| lift | note-off velocity | release velocity — **unverified** | unverified |
-| zones | MPE lower, ch 2–16 | single | **MULTI_PART(4)**: ch1 performance, ch2 bass, ch3 chord, ch4 drums (measured) |
-| lights | **PER_KEY_WRITABLE** (SysEx observed) | PASSIVE (Light Guide, vendor/NKS; **assume not MIDI-writable**) | unknown |
-| config | DEVICE_ONLY today (write format seen, addressing open) | DEVICE_ONLY | DEVICE_ONLY |
-| harmony | HOST_ONLY | **ON_DEVICE** (Scale/Chord/Arp) | **ON_DEVICE**, and *not* reachable over MIDI |
+| capability | LUMI Keys | Kontrol S49 Mk3 | Orchid | generic (fallback, `core/profiles/generic-midi.json`) |
+|---|---|---|---|---|
+| transport | USB class-compliant (+BLE MIDI, untested) | USB class-compliant, MIDI 2.0 capable | USB class-compliant | not declared (any MIDI 1.0 port; the set has no "unknown" transport) |
+| activation | **SEND_KEEPALIVE** (`endAPIMode`, ~5 Hz) — proven | USER_SELECT_MODE (MIDI mode vs NKS) + possible vendor agent | **USER_SELECT_MODE** ("Enable USB MIDI" on each boot) | NONE (§4) |
+| press | CHANNEL_AT, ~20 Hz | **POLY_AT** (A0) | NONE | NONE: `Dn` is not read as per-note pressure, since the set has no global-press value (002 replays 0 pressured notes) |
+| glide | **PER_NOTE_BEND**, ±1 st within 48 st range, per-mode gated | GLOBAL_WHEEL | NONE | GLOBAL_WHEEL: `En` is channel-wide, never per-note bend (005 replays 0) |
+| slide | NONE | GLOBAL_CC (touch strip, CC11 by default) | NONE | NONE (CCs are global controls, §5 Plain) |
+| lift | note-off velocity | release velocity — **unverified** | unverified | NONE (the release byte always exists but need not mean anything) |
+| zones | MPE lower, ch 2–16 | single | **MULTI_PART(4)**: ch1 performance, ch2 bass, ch3 chord, ch4 drums (measured) | SINGLE, no channel roles; notes pair by (channel, pitch) on any channel (034, 035) |
+| lights | **PER_KEY_WRITABLE** (SysEx observed) | PASSIVE (Light Guide, vendor/NKS; **assume not MIDI-writable**) | unknown | NONE (§7) |
+| config | DEVICE_ONLY today (write format seen, addressing open) | DEVICE_ONLY | DEVICE_ONLY | UNKNOWN |
+| harmony | HOST_ONLY | **ON_DEVICE** (Scale/Chord/Arp) | **ON_DEVICE**, and *not* reachable over MIDI | HOST_ONLY (§6: the host's layer is canonical) |
 
 Orchid facts from its own documentation: keyboard plays monophonically, chord buttons
 generate chords, synth engines accept 16 voices of incoming MIDI, incoming MIDI does
