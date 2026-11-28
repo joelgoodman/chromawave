@@ -41,3 +41,12 @@ target_link_libraries(test_osc PRIVATE chromawave_engine)
 target_compile_options(test_osc PRIVATE -Wall -Wextra -Wpedantic)
 target_compile_definitions(test_osc PRIVATE CAPTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../captures")
 add_test(NAME osc COMMAND test_osc)
+
+add_executable(test_fallback tests/test_fallback.cpp)
+target_link_libraries(test_fallback PRIVATE chromawave_engine)
+target_compile_options(test_fallback PRIVATE -Wall -Wextra -Wpedantic)
+target_compile_definitions(test_fallback PRIVATE
+    DOCS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../docs"
+    CAPTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../captures"
+    PROFILES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/../core/profiles")
+add_test(NAME fallback COMMAND test_fallback)

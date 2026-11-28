@@ -34,7 +34,7 @@ struct Preset {
     Meta meta;
     std::string sfz;            // relative to the preset file, '/' separators
     ExpressionMap expression;   // strike is always amp.velocity (§5)
-    Fallbacks fallbacks;        // the engine does not apply these yet (§6)
+    Fallbacks fallbacks;        // applied by preset::resolve (fallback.hpp, §6)
     harmony::Settings harmony;  // every stage off unless the block turns it on
 };
 
