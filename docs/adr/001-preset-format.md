@@ -42,6 +42,13 @@ valid sound; our sounds are valid in other SFZ players, minus our performance la
 A small, versioned JSON document that references a sound and describes everything
 SFZ does not:
 
+> **Note (2026-11-27):** this example is kept as originally proposed. It is superseded
+> by [`docs/PRESET-FORMAT.md`](../PRESET-FORMAT.md): the format id is now
+> `"format": "chromawave-preset"` (the project is not ROLI's, and the core library was
+> renamed), and the curve, glide and release fields changed too. PRESET-FORMAT §9 lists
+> every difference. The reader rejects `"roli-preset"` (`engine/tests/test_preset.cpp`), so
+> do not copy this example.
+
 ```json
 {
   "format": "roli-preset",
